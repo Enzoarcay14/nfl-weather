@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pull NFL schedule (ESPN) + game-window weather (Open-Meteo) and write data.json."""
-import json, sys, urllib.request, urllib.parse, datetime as dt, time
+import json, sys, os, hashlib, urllib.request, urllib.parse, datetime as dt, time
 
 YEAR = int(sys.argv[2]) if len(sys.argv) > 2 else 2026
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'data.json'
@@ -95,7 +95,6 @@ fc_start, fc_end = today - dt.timedelta(days=7), today + dt.timedelta(days=15)
 def kick(g): return dt.datetime.fromisoformat(g['date'].replace('Z', '+00:00'))
 
 hourly = {}  # (venue, 'YYYY-MM-DDTHH:00') -> dict
-import os, hashlib
 CACHE = os.environ.get('NFLWX_CACHE', os.path.join(os.path.dirname(os.path.abspath(OUT)), 'wxcache'))
 os.makedirs(CACHE, exist_ok=True)
 OM_DOWN = False
@@ -227,6 +226,68 @@ for g in games:
                         'inj': det.get('type') if det.get('type') not in (None, 'Not Specified') else None})
     out.sort(key=lambda x: (x['team'] != g['away']['abbr'], RANK.get(x['status'], 6), x['name'] or ''))
     g['inj'] = out
+
+# ---- fantasy D/ST scoring from box scores of finished games (ESPN standard scoring) ----
+def pa_pts(pa):
+    return 5 if pa == 0 else 4 if pa <= 6 else 3 if pa <= 13 else 1 if pa <= 17 else 0 if pa <= 27 else -1 if pa <= 34 else -3 if pa <= 45 else -5
+def tot(cat, key):
+    try: return float(cat['totals'][cat['keys'].index(key)])
+    except Exception: return 0.0
+def dst_for(g):
+    f = os.path.join(CACHE, f"dst-{g['id']}.json")
+    if os.path.exists(f): return json.load(open(f))
+    sm = get(f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={g['id']}")
+    bx = sm.get('boxscore') or {}
+    per = {}
+    for p in bx.get('players', []):
+        ab = p['team']['abbreviation']; c = {x['name']: x for x in p.get('statistics', [])}
+        per[ab] = {'sacks': tot(c.get('defensive', {}), 'sacks'), 'int': tot(c.get('interceptions', {}), 'interceptions'),
+                   'td': tot(c.get('defensive', {}), 'defensiveTouchdowns') + tot(c.get('kickReturns', {}), 'kickReturnTouchdowns') + tot(c.get('puntReturns', {}), 'puntReturnTouchdowns'),
+                   'fl': tot(c.get('fumbles', {}), 'fumblesLost')}
+    sf = {}
+    for sp in sm.get('scoringPlays', []):
+        if (sp.get('type') or {}).get('abbreviation') == 'SF': ab = (sp.get('team') or {}).get('abbreviation'); sf[ab] = sf.get(ab, 0) + 1
+    out = {}
+    h, a = g['home'], g['away']
+    for me, op in ((h, a), (a, h)):
+        m, o = per.get(me['abbr']), per.get(op['abbr'])
+        if not m or not o: return None
+        pa = int(op['score'] or 0)
+        st = {'sacks': m['sacks'], 'int': m['int'], 'fr': o['fl'], 'td': m['td'], 'sf': sf.get(me['abbr'], 0), 'pa': pa}
+        st['pts'] = st['sacks'] + 2*st['int'] + 2*st['fr'] + 6*st['td'] + 2*st['sf'] + pa_pts(pa)
+        out[me['abbr']] = st
+    json.dump(out, open(f, 'w'))
+    return out
+dst = {}  # team -> list of (weekkey, pts)
+order = [w['key'] for w in weeks]
+for g in games:
+    if g['state'] != 'post' or not g['home'] or not g['away']: continue
+    try: r = dst_for(g)
+    except Exception as ex:
+        print('dst failed', g['id'], ex, file=sys.stderr); continue
+    if not r: continue
+    g['dst'] = r
+    for ab, st in r.items(): dst.setdefault(ab, []).append((g['week'], st['pts']))
+def rank(vals):  # dict team->value, higher better -> dict team->rank
+    srt = sorted(vals.items(), key=lambda x: -x[1]); out = {}
+    for i, (t, v) in enumerate(srt): out[t] = next(j for j, (_, v2) in enumerate(srt) if v2 == v) + 1
+    return out
+for g in games:
+    if 'dst' in g:
+        wk = {t: p for t, lst in dst.items() for k, p in lst if k == g['week']}
+        rk = rank(wk)
+        for ab in g['dst']: g['dst'][ab]['wrank'] = rk.get(ab)
+# season-to-date (entering each week) averages and ranks
+seasonrank = {}
+for wkey in order:
+    idx = order.index(wkey)
+    avgs = {t: sum(p for k, p in lst if order.index(k) < idx) / n for t, lst in dst.items()
+            if (n := sum(1 for k, _ in lst if order.index(k) < idx))}
+    rk = rank(avgs)
+    seasonrank[wkey] = {t: {'avg': round(avgs[t], 1), 'rank': rk[t]} for t in avgs}
+for g in games:
+    sr = seasonrank.get(g['week'], {})
+    g['defrank'] = {s['abbr']: sr.get(s['abbr']) for s in (g['home'], g['away']) if s}
 
 json.dump({'season': YEAR, 'updated': now.strftime('%Y-%m-%dT%H:%MZ'), 'injThrough': str(today + dt.timedelta(days=14)), 'forecastThrough': str(fc_end),
            'weeks': weeks, 'venues': venues, 'games': games}, open(OUT, 'w'), separators=(',', ':'))

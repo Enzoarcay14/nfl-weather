@@ -61,11 +61,26 @@ footer a{color:inherit}
 .inj{border-top:1px solid var(--line);padding-top:10px;font-size:14px}
 .inj h3{font:600 13px Inter,sans-serif;color:var(--mute);margin:0 0 6px}
 .inj ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.inj li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.inj li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline}
+.inj li .st{justify-self:start}
 .inj .st{font-size:12px;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--chip);flex:none}
 .inj .st.o{background:#c81e1e;color:#fff}.inj .st.d{background:var(--acc);color:#fff}.inj .st.q{background:#f2c230;color:#1b1b1b}
 .inj em{font-style:normal;color:var(--mute)}
 .inj .tmh{font-weight:700;font-size:12px;color:var(--mute);margin-top:4px}
+.def{border-top:1px solid var(--line);padding-top:10px;font-size:14px;display:grid;gap:4px}
+.def h3,.dr h2 small{font:600 13px Inter,sans-serif;color:var(--mute);margin:0 0 2px}
+.def div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline}
+.rk{font:700 15px Oswald,sans-serif;min-width:2.6em;padding:0 6px;border-radius:6px;text-align:center;background:var(--chip)}
+.rk.sm{font-size:12px;min-width:0;padding:1px 6px;font-family:Inter,sans-serif}
+.rk.t{background:#15803d;color:#fff}.rk.b{background:#b91c1c;color:#fff}
+.def em{font-style:normal;color:var(--mute)}
+.dr{margin:34px 0 0}
+.dr table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+.dr th,.dr td{padding:8px 12px;text-align:start;border-bottom:1px solid var(--line)}
+.dr th{font-size:13px;color:var(--mute);font-weight:600}
+.dr td.n{font-variant-numeric:tabular-nums}
+.dr td,.dr th{white-space:nowrap}
+@media(max-width:600px){.dr th,.dr td{padding:7px 8px}}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 </style></head><body>
 <header><div class="wrap top"><small id="kick">NFL season weather</small><h1 id="h1">Game-day weather for every NFL game</h1><p class="sub" id="sub"></p>
@@ -76,7 +91,7 @@ footer a{color:inherit}
 <p class="note" id="upd"></p></div>
 <div id="list"></div>
 </main>
-<footer class="wrap">Schedule and scores: ESPN. Weather: Open-Meteo (forecast models for upcoming games, ERA5 reanalysis for past games), taken at each stadium for the hour of kickoff through the end of the game. Forecasts reach about 15 days out. Alerts flag wind 15+ mph, gusts 25+ mph, rain or snow, freezing (0°C or below) or 32°C+ temperatures at outdoor stadiums. Injury reports for offensive players (QB, RB, WR, TE and offensive line) come from ESPN for games in the next two weeks. Times are in your time zone.</footer>
+<footer class="wrap">Schedule and scores: ESPN. Weather: Open-Meteo (forecast models for upcoming games, ERA5 reanalysis for past games), taken at each stadium for the hour of kickoff through the end of the game. Forecasts reach about 15 days out. Alerts flag wind 15+ mph, gusts 25+ mph, rain or snow, freezing (0°C or below) or 32°C+ temperatures at outdoor stadiums. Fantasy defense ranks use ESPN standard D/ST scoring (sack 1, interception 2, fumble recovery 2, defensive or return TD 6, safety 2, plus 5 to -5 for points allowed), ranked by points per game from earlier weeks; green is top 8, red bottom 8. Injury reports for offensive players (QB, RB, WR, TE and offensive line) come from ESPN for games in the next two weeks. Times are in your time zone.</footer>
 <script>
 {
 const D=/*DATA*/null;
@@ -113,9 +128,10 @@ function flags(g){const v=V[g.venue],w=g.wx,f=[];if(!w||!v||v.roof!=='open')retu
 const fmtDay=d=>d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
 const fmtTime=d=>d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const tz=Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().replace(/_/g,' ');
-function team(t,other,final){if(!t)return'<div class="tm">TBD</div><div></div>';
+function team(t,other,final,g){if(!t)return'<div class="tm">TBD</div><div></div>';
+ const r=g&&(g.defrank||{})[t.abbr],dr=r?` <span class="rk sm ${rkc(r.rank)}" title="Fantasy defense rank, ${r.avg.toFixed(1)} pts/game before this week">DEF #${r.rank}</span>`:'';
  const lose=final&&other&&t.winner===false&&other.winner===true;
- return `<div class="tm"><i style="background:#${esc(/^[0-9a-f]{6}$/i.test(t.color)?t.color:'666666')}"></i>${esc(t.short)}${t.record?` <em>${esc(t.record)}</em>`:''}</div><div class="sc${lose?' l':''}">${final||t.score&&g_live?esc(t.score):''}</div>`}
+ return `<div class="tm"><i style="background:#${esc(/^[0-9a-f]{6}$/i.test(t.color)?t.color:'666666')}"></i>${esc(t.short)}${t.record?` <em>${esc(t.record)}</em>`:''}${dr}</div><div class="sc${lose?' l':''}">${final||t.score&&g_live?esc(t.score):''}</div>`}
 let g_live=false;
 function wxBlock(g){const v=V[g.venue],w=g.wx,k=new Date(g.date);
  if(!v)return`<div class="wx">${svg('?')}<div class="none">Site to be announced</div></div>`;
@@ -125,6 +141,18 @@ function wxBlock(g){const v=V[g.venue],w=g.wx,k=new Date(g.date);
  const [ic,txt]=cond(w.code),t=C(w.temp),cl=w.temp<=32?'cold':w.temp>=88?'hot':'';
  const p=w.snow>=0.1?`${w.snow.toFixed(1)} in snow`:w.pop!=null?`${w.pop}% precip${w.precip>=0.01?` (${w.precip.toFixed(2)} in)`:''}`:`${w.precip.toFixed(2)} in precip`;
  return`<div class="wx">${svg(ic)}<div><div class="t ${cl}">${t}°C<small>${esc(txt)}</small></div><div class="dl"><span>Feels <b>${C(w.feels)}°</b></span><span>Wind <b>${Math.round(w.wind)}</b> mph${w.gust>=w.wind+8?`, gusts ${Math.round(w.gust)}`:''}</span><span>${esc(p)}</span>${C(w.tmax)-C(w.tmin)>=2?`<span>${C(w.tmin)}–${C(w.tmax)}° during game</span>`:''}</div></div></div>`}
+const rkc=r=>r<=8?'t':r>=25?'b':'';
+function defBlock(g){if(!g.home||!g.away||g.home.abbr==='TBD')return'';
+ const row=t=>{const r=(g.defrank||{})[t.abbr],d=(g.dst||{})[t.abbr];
+  if(!d)return'';const season=`<span class="rk ${rkc(d.wrank)}">#${d.wrank}</span>`;
+  const wk=d?`<span><b>${esc(t.short)}</b> ${d.pts} pts <em>(${d.sacks} sacks, ${d.int} INT, ${d.fr} FR${d.td?`, ${d.td} TD`:''}${d.sf?`, ${d.sf} safety`:''}, ${d.pa} allowed)</em></span>`:'';
+  return`<div>${season}${wk}</div>`};
+ return g.dst?`<div class="def"><h3>Fantasy defense this game (rank among the week's defenses)</h3>${row(g.away)}${row(g.home)}</div>`:''}
+function defTable(w,gs){const rows=[];for(const g of gs)for(const [t,o] of [[g.away,g.home],[g.home,g.away]]){if(!t||t.abbr==='TBD')continue;const r=(g.defrank||{})[t.abbr],d=(g.dst||{})[t.abbr];rows.push({t,o,r,d,g})}
+ if(!rows.some(x=>x.r))return'';
+ const played=rows.filter(x=>x.d).length;
+ rows.sort((a,b)=>(a.r?a.r.rank:99)-(b.r?b.r.rank:99));
+ return`<section class="dr"><h2>Fantasy defense rankings <small>${esc(w.label)}: season rank going into the week${played?', with each defense\'s score this week':''}</small></h2><div class="scroll"><table><thead><tr><th>Rank</th><th>Defense</th><th>Opponent</th><th>Pts/game</th>${played?'<th>This week</th>':''}</tr></thead><tbody>${rows.map(x=>`<tr><td><span class="rk ${x.r?rkc(x.r.rank):''}">${x.r?'#'+x.r.rank:'–'}</span></td><td><b>${esc(x.t.short)}</b></td><td>${x.g.home===x.t?'vs':'@'} ${esc(x.o.short)}</td><td class="n">${x.r?x.r.avg.toFixed(1):'–'}</td>${played?`<td class="n">${x.d?`${x.d.pts} pts (#${x.d.wrank})`:'–'}</td>`:''}</tr>`).join('')}</tbody></table></div></section>`}
 function injBlock(g){if(g.state==='post'||!g.home||g.home.abbr==='TBD')return'';
  if(!g.inj)return new Date(g.date)>now?`<div class="inj"><h3>Offensive injuries</h3><div class="none">Injury report posts closer to game week.</div></div>`:'';
  if(!g.inj.length)return`<div class="inj"><h3>Offensive injuries</h3><div class="none">No offensive players on the injury report.</div></div>`;
@@ -137,9 +165,9 @@ function card(g){const k=new Date(g.date),v=V[g.venue],final=g.state==='post',f=
  const when=g.tbd?'Time TBD':fmtTime(k);
  const status=final?`<b>${esc(g.detail||'Final')}</b>`:g.state==='in'?`<b style="color:var(--acc)">Live · ${esc(g.detail)}</b>`:when;
  const src=g.wx&&v&&!indoor(v)?`<div class="src">${g.wx.kind==='observed'?'Observed weather at the stadium':'Forecast for kickoff through the final whistle'}</div>`:'';
- return`<article class="g${f.length?' alert':''}"><div class="mu">${team(g.away,g.home,final)}${team(g.home,g.away,final)}</div>
+ return`<article class="g${f.length?' alert':''}"><div class="mu">${team(g.away,g.home,final,g)}${team(g.home,g.away,final,g)}</div>
  <div class="meta"><span>${status}</span>${g.tv.length?`<span>${esc(g.tv.join(', '))}</span>`:''}<span>${v?esc(v.name)+', '+esc(v.city):'TBD'}</span>${v&&v.roof!=='open'?`<span>${esc(roofLabel[v.roof])}</span>`:''}${g.note?`<span>${esc(g.note)}</span>`:''}</div>
- ${wxBlock(g)}${f.length?`<div class="tags">${f.map(([c,t])=>`<span class="tag ${c}">${esc(t)}</span>`).join('')}</div>`:''}${src}${injBlock(g)}</article>`}
+ ${wxBlock(g)}${f.length?`<div class="tags">${f.map(([c,t])=>`<span class="tag ${c}">${esc(t)}</span>`).join('')}</div>`:''}${src}${defBlock(g)}${injBlock(g)}</article>`}
 function head(gs,w){const out=gs.filter(g=>V[g.venue]&&V[g.venue].roof==='open'),wx=out.filter(g=>g.wx);
  const windy=wx.filter(g=>g.wx.wind>=15||g.wx.gust>=25),wet=wx.filter(g=>flags(g).some(([,t])=>/Rain|Snow|Storm/.test(t)));
  const cold=wx.slice().sort((a,b)=>a.wx.temp-b.wx.temp)[0];
@@ -163,7 +191,7 @@ function render(){const w=D.weeks.find(x=>x.key===wk)||D.weeks[0];
  if(filter==='out')gs=gs.filter(g=>V[g.venue]&&V[g.venue].roof!=='dome'&&V[g.venue].roof!=='canopy');
  if(filter==='alert')gs=gs.filter(g=>flags(g).length);
  const days=[];for(const g of gs){const d=fmtDay(new Date(g.date));let x=days.find(y=>y.d===d);if(!x)days.push(x={d,gs:[]});x.gs.push(g)}
- $('#list').innerHTML=days.length?days.map(x=>`<h2>${esc(x.d)}</h2><div class="grid">${x.gs.map(card).join('')}</div>`).join(''):`<div class="empty">${filter==='alert'?'No weather alerts this week.':'No games to show.'}</div>`;
+ $('#list').innerHTML=(days.length?days.map(x=>`<h2>${esc(x.d)}</h2><div class="grid">${x.gs.map(card).join('')}</div>`).join(''):`<div class="empty">${filter==='alert'?'No weather alerts this week.':'No games to show.'}</div>`)+defTable(w,D.games.filter(g=>g.week===w.key));
  for(const b of document.querySelectorAll('#weeks button'))b.setAttribute('aria-current',b.dataset.k===w.key);
  for(const b of document.querySelectorAll('#filt button'))b.setAttribute('aria-pressed',b.dataset.f===filter);
  const cur=document.querySelector('#weeks [aria-current=true]');cur&&cur.scrollIntoView({block:'nearest',inline:'center'})}
