@@ -311,6 +311,86 @@ offense = [{'team': ab, 'name': names.get(ab, ab), 'g': a['g'], 'tot': round(a['
 for g in games:
     for st in (g.get('dst') or {}).values(): st.pop('off', None)
 
+# ---- the owner's fantasy rosters (rosters.json at repo root) -> players per NFL team ----
+import re as _re
+def norm(n): return _re.sub(r'\b(jr|sr|ii|iii|iv|v)\b', '', _re.sub(r"[^a-z ]", '', (n or '').lower().replace('-', ' '))).split() 
+RPATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'rosters.json')
+mine, unmatched = {}, []
+try: rosters = json.load(open(RPATH))
+except Exception: rosters = []
+
+def yahoo_rosters():
+    cid, sec, rt = (os.environ.get(k) for k in ('YAHOO_CLIENT_ID', 'YAHOO_CLIENT_SECRET', 'YAHOO_REFRESH_TOKEN'))
+    if not (cid and sec and rt): return []
+    import base64
+    body = urllib.parse.urlencode({'grant_type': 'refresh_token', 'refresh_token': rt, 'redirect_uri': 'oob'}).encode()
+    req = urllib.request.Request('https://api.login.yahoo.com/oauth2/get_token', data=body, headers={
+        'Authorization': 'Basic ' + base64.b64encode(f'{cid}:{sec}'.encode()).decode(), 'Content-Type': 'application/x-www-form-urlencoded'})
+    with urllib.request.urlopen(req, timeout=30) as r: tok = json.load(r)['access_token']
+    def yget(path):
+        rq = urllib.request.Request('https://fantasysports.yahooapis.com/fantasy/v2/' + path + ('&' if '?' in path else '?') + 'format=json',
+                                    headers={'Authorization': 'Bearer ' + tok})
+        with urllib.request.urlopen(rq, timeout=30) as r: return json.load(r)
+    def find(o, key):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k == key: yield v
+                else: yield from find(v, key)
+        elif isinstance(o, list):
+            for v in o: yield from find(v, key)
+    def props(v):  # Yahoo's [ [ {a:..},{b:..} ], {...} ] -> merged dict of the first block
+        out = {}
+        blk = v[0] if isinstance(v, list) and v else v
+        for d in (blk if isinstance(blk, list) else [blk]):
+            if isinstance(d, dict): out.update(d)
+        return out
+    out = []
+    for t in find(yget('users;use_login=1/games;game_keys=nfl/teams'), 'team'):
+        tp = props(t)
+        if 'team_key' not in tp: continue
+        players = []
+        for pv in find(yget(f"team/{tp['team_key']}/roster"), 'player'):
+            pp = props(pv)
+            nm = (pp.get('name') or {}).get('full')
+            if not nm: continue
+            ab = (pp.get('editorial_team_abbr') or '').upper()
+            ab = {'WAS': 'WSH', 'JAC': 'JAX', 'LA': 'LAR'}.get(ab, ab)
+            players.append({'name': nm, 'team': ab or None})
+        out.append({'team': tp.get('name') or tp['team_key'], 'players': players})
+    print('yahoo teams', [(r['team'], len(r['players'])) for r in out], file=sys.stderr)
+    return out
+try:
+    yr = yahoo_rosters()
+    if yr: rosters = yr
+except Exception as ex:
+    print('yahoo failed', ex, file=sys.stderr)
+if any(r.get('players') for r in rosters):
+    teams = get('https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams')['sports'][0]['leagues'][0]['teams']
+    idx, tnames = {}, {}
+    for t in teams:
+        t = t['team']; ab = t['abbreviation']
+        for k in (t.get('displayName'), t.get('shortDisplayName'), t.get('name'), t.get('location'), ab):
+            if k: tnames[' '.join(norm(k))] = ab
+        try: ro = get(f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/{t['id']}/roster")
+        except Exception as ex:
+            print('roster failed', ab, ex, file=sys.stderr); continue
+        for grp in ro.get('athletes', []):
+            for a in grp.get('items', []):
+                idx.setdefault(' '.join(norm(a.get('displayName'))), []).append((ab, (a.get('position') or {}).get('abbreviation')))
+    for r in rosters:
+        for pl in r.get('players', []):
+            name = pl if isinstance(pl, str) else pl.get('name')
+            hint = None if isinstance(pl, str) else pl.get('team')
+            key = ' '.join(norm(name))
+            dst_key = ' '.join(w for w in key.split() if w not in ('dst', 'def', 'defense', 'd'))
+            hits = idx.get(key, [])
+            if hint: hits = [h for h in hits if h[0] == hint.upper()] or ([(hint.upper(), None)] if not hits else hits)
+            if not hits and dst_key in tnames: hits = [(tnames[dst_key], 'DEF')]
+            if not hits: unmatched.append(name); continue
+            ab, pos = hits[0]
+            mine.setdefault(ab, []).append({'name': name, 'pos': pos, 'fteam': r.get('team', 'My team')})
+    print('fantasy players matched', sum(len(v) for v in mine.values()), 'unmatched', unmatched, file=sys.stderr)
+
 json.dump({'season': YEAR, 'updated': now.strftime('%Y-%m-%dT%H:%MZ'), 'injThrough': str(today + dt.timedelta(days=14)), 'forecastThrough': str(fc_end),
-           'weeks': weeks, 'venues': venues, 'offense': offense, 'games': games}, open(OUT, 'w'), separators=(',', ':'))
+           'weeks': weeks, 'venues': venues, 'offense': offense, 'mine': mine, 'games': games}, open(OUT, 'w'), separators=(',', ':'))
 print(f'{len(games)} games, {len(venues)} venues, {sum(1 for g in games if g["wx"])} with weather -> {OUT}', file=sys.stderr)

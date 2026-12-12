@@ -26,6 +26,10 @@ jobs:
           key: wxcache-${{ github.run_id }}
           restore-keys: wxcache-
       - name: Fetch schedule, weather and injuries
+        env:
+          YAHOO_CLIENT_ID: ${{ secrets.YAHOO_CLIENT_ID }}
+          YAHOO_CLIENT_SECRET: ${{ secrets.YAHOO_CLIENT_SECRET }}
+          YAHOO_REFRESH_TOKEN: ${{ secrets.YAHOO_REFRESH_TOKEN }}
         run: |
           mkdir -p _site
           NFLWX_CACHE=wxcache python3 build/build_data.py _site/data.json

@@ -85,6 +85,11 @@ footer a{color:inherit}
 .dr td.n{font-variant-numeric:tabular-nums}
 .dr td,.dr th{white-space:nowrap}
 @media(max-width:600px){.dr th,.dr td{padding:7px 8px}}
+.mine{border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+.mine h3{font:600 13px Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.mine ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.mine li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--field) 12%,transparent)}
+.mine em{font-style:normal;color:var(--mute)}.mine span{margin-left:auto;font-size:12px;font-weight:600;color:var(--field)}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 </style></head><body>
 <header><div class="wrap top"><small id="kick">NFL season weather</small><h1 id="h1">Game-day weather for every NFL game</h1><p class="sub" id="sub"></p>
@@ -146,6 +151,9 @@ function wxBlock(g){const v=V[g.venue],w=g.wx,k=new Date(g.date);
  const p=w.snow>=0.1?`${w.snow.toFixed(1)} in snow`:w.pop!=null?`${w.pop}% precip${w.precip>=0.01?` (${w.precip.toFixed(2)} in)`:''}`:`${w.precip.toFixed(2)} in precip`;
  return`<div class="wx">${svg(ic)}<div><div class="t ${cl}">${t}°C<small>${esc(txt)}</small></div><div class="dl"><span>Feels <b>${C(w.feels)}°</b></span><span>Wind <b>${Math.round(w.wind)}</b> mph${w.gust>=w.wind+8?`, gusts ${Math.round(w.gust)}`:''}</span><span>${esc(p)}</span>${C(w.tmax)-C(w.tmin)>=2?`<span>${C(w.tmin)}–${C(w.tmax)}° during game</span>`:''}</div></div></div>`}
 const rkc=r=>r<=8?'t':r>=25?'b':'';
+function mineBlock(g){const M=D.mine||{};if(!g.home||!g.away)return'';
+ const ps=[...(M[g.away.abbr]||[]).map(p=>[g.away,p]),...(M[g.home.abbr]||[]).map(p=>[g.home,p])];if(!ps.length)return'';
+ return`<div class="mine"><h3>Your fantasy players</h3><ul>${ps.map(([t,p])=>`<li><b>${esc(p.name)}</b> <em>${esc(p.pos||'')} · ${esc(t.abbr)}</em><span>${esc(p.fteam)}</span></li>`).join('')}</ul></div>`}
 function defBlock(g){if(!g.home||!g.away||g.home.abbr==='TBD')return'';
  const row=t=>{const r=(g.defrank||{})[t.abbr],d=(g.dst||{})[t.abbr];
   if(!d)return'';const season=`<span class="rk ${rkc(d.wrank)}">#${d.wrank}</span>`;
@@ -175,7 +183,7 @@ function card(g){const k=new Date(g.date),v=V[g.venue],final=g.state==='post',f=
  const src=g.wx&&v&&!indoor(v)?`<div class="src">${g.wx.kind==='observed'?'Observed weather at the stadium':'Forecast for kickoff through the final whistle'}</div>`:'';
  return`<article class="g${f.length?' alert':''}"><div class="mu">${team(g.away,g.home,final,g)}${team(g.home,g.away,final,g)}</div>
  <div class="meta"><span>${status}</span>${g.tv.length?`<span>${esc(g.tv.join(', '))}</span>`:''}<span>${v?esc(v.name)+', '+esc(v.city):'TBD'}</span>${v&&v.roof!=='open'?`<span>${esc(roofLabel[v.roof])}</span>`:''}${g.note?`<span>${esc(g.note)}</span>`:''}</div>
- ${wxBlock(g)}${f.length?`<div class="tags">${f.map(([c,t])=>`<span class="tag ${c}">${esc(t)}</span>`).join('')}</div>`:''}${src}${defBlock(g)}${injBlock(g)}</article>`}
+ ${wxBlock(g)}${f.length?`<div class="tags">${f.map(([c,t])=>`<span class="tag ${c}">${esc(t)}</span>`).join('')}</div>`:''}${src}${mineBlock(g)}${defBlock(g)}${injBlock(g)}</article>`}
 function head(gs,w){const out=gs.filter(g=>V[g.venue]&&V[g.venue].roof==='open'),wx=out.filter(g=>g.wx);
  const windy=wx.filter(g=>g.wx.wind>=15||g.wx.gust>=25),wet=wx.filter(g=>flags(g).some(([,t])=>/Rain|Snow|Storm/.test(t)));
  const cold=wx.slice().sort((a,b)=>a.wx.temp-b.wx.temp)[0];
