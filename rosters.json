@@ -1,1 +1,37 @@
-[]
+[
+ {"team": "Team 1", "players": [
+  {"name": "Jayden Daniels", "team": "WSH", "pos": "QB"},
+  {"name": "Jonathan Taylor", "team": "IND", "pos": "RB"},
+  {"name": "Blake Corum", "team": "LAR", "pos": "RB"},
+  {"name": "Luther Burden III", "team": "CHI", "pos": "WR"},
+  {"name": "Jalen Coker", "team": "CAR", "pos": "WR"},
+  {"name": "Harold Fannin Jr.", "team": "CLE", "pos": "TE"},
+  {"name": "D'Andre Swift", "team": "CHI", "pos": "RB"},
+  {"name": "Cam Little", "team": "JAX", "pos": "K"},
+  {"name": "Jaguars D/ST", "team": "JAX", "pos": "DEF"},
+  {"name": "Bo Nix", "team": "DEN", "pos": "QB", "slot": "Bench"},
+  {"name": "Trey McBride", "team": "ARI", "pos": "TE", "slot": "Bench"},
+  {"name": "Tyler Allgeier", "team": "ARI", "pos": "RB", "slot": "Bench"},
+  {"name": "Denzel Boston", "team": "CLE", "pos": "WR", "slot": "Bench"},
+  {"name": "Deebo Samuel Sr.", "team": "SF", "pos": "WR", "slot": "IR"},
+  {"name": "J. Love", "team": "ARI", "pos": "RB", "slot": "IR"},
+  {"name": "Bills D/ST", "team": "BUF", "pos": "DEF", "slot": "Bench"}
+ ]},
+ {"team": "Team 2", "players": [
+  {"name": "Jared Goff", "team": "DET", "pos": "QB"},
+  {"name": "Bucky Irving", "team": "TB", "pos": "RB"},
+  {"name": "Bhayshul Tuten", "team": "JAX", "pos": "RB"},
+  {"name": "Ja'Marr Chase", "team": "CIN", "pos": "WR"},
+  {"name": "Josh Downs", "team": "KC", "pos": "WR"},
+  {"name": "Tucker Kraft", "team": "GB", "pos": "TE"},
+  {"name": "Rome Odunze", "team": "CHI", "pos": "WR"},
+  {"name": "Chris Boswell", "team": "PIT", "pos": "K"},
+  {"name": "Jaguars D/ST", "team": "JAX", "pos": "DEF"},
+  {"name": "Joe Burrow", "team": "CIN", "pos": "QB", "slot": "Bench"},
+  {"name": "Tyler Allgeier", "team": "ARI", "pos": "RB", "slot": "Bench"},
+  {"name": "Chig Okonkwo", "team": "WSH", "pos": "TE", "slot": "Bench"},
+  {"name": "Jaylen Waddle", "team": "DEN", "pos": "WR", "slot": "Bench"},
+  {"name": "J. Love", "team": "ARI", "pos": "RB", "slot": "IR"},
+  {"name": "Texans D/ST", "team": "HOU", "pos": "DEF", "slot": "Bench"}
+ ]}
+]

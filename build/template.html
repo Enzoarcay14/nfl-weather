@@ -153,7 +153,7 @@ function wxBlock(g){const v=V[g.venue],w=g.wx,k=new Date(g.date);
 const rkc=r=>r<=8?'t':r>=25?'b':'';
 function mineBlock(g){const M=D.mine||{};if(!g.home||!g.away)return'';
  const ps=[...(M[g.away.abbr]||[]).map(p=>[g.away,p]),...(M[g.home.abbr]||[]).map(p=>[g.home,p])];if(!ps.length)return'';
- return`<div class="mine"><h3>Your fantasy players</h3><ul>${ps.map(([t,p])=>`<li><b>${esc(p.name)}</b> <em>${esc(p.pos||'')} · ${esc(t.abbr)}</em><span>${esc(p.fteam)}</span></li>`).join('')}</ul></div>`}
+ return`<div class="mine"><h3>Your fantasy players</h3><ul>${ps.map(([t,p])=>`<li><b>${esc(p.name)}</b> <em>${esc(p.pos||'')} · ${esc(t.abbr)}</em><span>${esc(p.fteam)}${p.slot?` · ${esc(p.slot)}`:''}</span></li>`).join('')}</ul></div>`}
 function defBlock(g){if(!g.home||!g.away||g.home.abbr==='TBD')return'';
  const row=t=>{const r=(g.defrank||{})[t.abbr],d=(g.dst||{})[t.abbr];
   if(!d)return'';const season=`<span class="rk ${rkc(d.wrank)}">#${d.wrank}</span>`;

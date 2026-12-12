@@ -388,7 +388,10 @@ if any(r.get('players') for r in rosters):
             if not hits and dst_key in tnames: hits = [(tnames[dst_key], 'DEF')]
             if not hits: unmatched.append(name); continue
             ab, pos = hits[0]
-            mine.setdefault(ab, []).append({'name': name, 'pos': pos, 'fteam': r.get('team', 'My team')})
+            if not isinstance(pl, str) and pl.get('team'): ab = pl['team'].upper()
+            if not isinstance(pl, str) and pl.get('pos'): pos = pl['pos']
+            mine.setdefault(ab, []).append({'name': name, 'pos': pos, 'fteam': r.get('team', 'My team'),
+                                            'slot': None if isinstance(pl, str) else pl.get('slot')})
     print('fantasy players matched', sum(len(v) for v in mine.values()), 'unmatched', unmatched, file=sys.stderr)
 
 json.dump({'season': YEAR, 'updated': now.strftime('%Y-%m-%dT%H:%MZ'), 'injThrough': str(today + dt.timedelta(days=14)), 'forecastThrough': str(fc_end),
