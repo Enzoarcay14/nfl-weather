@@ -18,9 +18,10 @@ header{background:var(--field);color:#fff;background-image:repeating-linear-grad
 h1{font-size:clamp(30px,5vw,50px);line-height:1.05;margin:6px 0 8px}
 .sub{opacity:.9;margin:0;max-width:70ch}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.18);border-top:1px solid rgba(255,255,255,.18);margin-top:20px}
-.stats div{background:var(--field2);padding:12px 14px}
+.stats>div{background:var(--field2);padding:12px 14px}
 .stats b{display:block;font:700 30px/1.1 Oswald,sans-serif}
 .stats span{font-size:13px;opacity:.85}
+.stats .in{font:700 20px/1.2 Oswald,sans-serif;margin:10px 0 0}
 .wl{list-style:none;margin:6px 0 0;padding:0;font-size:14px;font-weight:600;display:grid;gap:2px}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
@@ -193,8 +194,9 @@ function head(gs,w){const out=gs.filter(g=>V[g.venue]&&V[g.venue].roof==='open')
  $('#sub').textContent=`${gs.length} games, ${s.toLocaleDateString(undefined,{month:'short',day:'numeric'})} to ${e.toLocaleDateString(undefined,{month:'short',day:'numeric'})}. ${past?'Final scores with the weather that was observed at each stadium.':fut&&gs.length?'Forecasts appear about 15 days before kickoff.':'Kickoff forecasts for every outdoor stadium; indoor games are marked.'}`;
  const st=[[out.length,'Outdoor games'],[wx.length?windy.length:'–','Windy (15+ mph)'],[wx.length?wet.length:'–','Rain or snow'],[cold?C(cold.wx.temp)+'°C':'–',cold?`Coldest kickoff: ${cold.home.short}`:'Coldest kickoff']];
  const wl=windy.map(g=>`${g.away.abbr} @ ${g.home.abbr} · ${Math.round(Math.max(g.wx.wind,g.wx.wind>=15?0:g.wx.gust))} mph${g.wx.wind>=15?'':' gusts'}`);
+ const il=gs.filter(g=>V[g.venue]&&V[g.venue].roof!=='open').map(g=>`${g.away?g.away.abbr:'TBD'} @ ${g.home?g.home.abbr:'TBD'} · ${V[g.venue].roof==='dome'?'dome':V[g.venue].roof==='canopy'?'covered':'roof'}`);
  const rl=wet.map(g=>{const w=g.wx,sn=flags(g).some(([,t])=>t==='Snow'),k=cond(w.code)[0];return`${g.away.abbr} @ ${g.home.abbr} · ${sn?'snow':k==='storm'?'storms':'rain'}${w.pop!=null?` ${w.pop}%`:w.precip>=0.01?` ${w.precip.toFixed(2)} in`:''}`});
- $('#stats').innerHTML=st.map(([b,t],i)=>`<div><b>${esc(b)}</b><span>${esc(t)}</span>${(i===1?wl:i===2?rl:[]).length?`<ul class="wl">${(i===1?wl:rl).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`).join('')}
+ $('#stats').innerHTML=st.map(([b,t],i)=>`<div><b>${esc(b)}</b><span>${esc(t)}</span>${i===0&&il.length?`<p class="in">${il.length} indoor (dome or roof)</p>`:''}${(i===0?il:i===1?wl:i===2?rl:[]).length?`<ul class="wl">${(i===0?il:i===1?wl:rl).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`).join('')}
 function render(){const w=D.weeks.find(x=>x.key===wk)||D.weeks[0];
  let gs=D.games.filter(g=>g.week===w.key).sort((a,b)=>a.date<b.date?-1:1);head(gs,w);
  if(filter==='out')gs=gs.filter(g=>V[g.venue]&&V[g.venue].roof!=='dome'&&V[g.venue].roof!=='canopy');
