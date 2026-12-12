@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NFL game weather</title>
+<meta name="claude:search" content="A week-by-week board of every NFL game in the season with the weather at kickoff: temperature, wind, rain or snow chance, and whether the stadium is a dome. Pick a week to see forecasts for upcoming games and observed conditions with final scores for past ones. Works like a game-day weather report or fantasy football weather tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f3,#0d1310);--card:light-dark(#fff,#161f1a);--ink:light-dark(#111814,#ecf1ed);--mute:light-dark(#5a665f,#9aa8a0);--line:light-dark(#dde3de,#26322b);--field:#15593a;--field2:#0f4229;--acc:#ff5a1f;--cold:light-dark(#1f63d1,#6aa3ff);--warm:light-dark(#c2410c,#ff8a57);--chip:light-dark(#eef2ef,#1e2923)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Oswald,Impact,"Arial Narrow",sans-serif;font-weight:700;letter-spacing:.01em}
+header{background:var(--field);color:#fff;background-image:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(255,255,255,.13) calc(10% - 2px) 10%)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.top{padding:26px 0 18px}
+.top small{display:block;font-weight:600;opacity:.85}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.05;margin:6px 0 8px}
+.sub{opacity:.9;margin:0;max-width:70ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.18);border-top:1px solid rgba(255,255,255,.18);margin-top:20px}
+.stats div{background:var(--field2);padding:12px 14px}
+.stats b{display:block;font:700 30px/1.1 Oswald,sans-serif}
+.stats span{font-size:13px;opacity:.85}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.weeks{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}
+.weeks button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.weeks button[aria-current=true]{background:var(--field);border-color:var(--field);color:#fff}
+.weeks button.now:not([aria-current=true]){border-color:var(--acc)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:16px 0 4px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:0 14px;border:0;background:var(--card);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{color:var(--mute);font-size:14px;margin:0}
+h2{font-size:22px;margin:22px 0 10px;text-transform:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px;align-content:start}
+.g.alert{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.mu{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.tm{display:flex;align-items:center;gap:8px;font-weight:600}
+.tm i{width:10px;height:22px;border-radius:3px;flex:none}
+.tm em{font-style:normal;color:var(--mute);font-weight:400;font-size:13px}
+.sc{font:700 22px Oswald,sans-serif;text-align:end}
+.sc.l{opacity:.45}
+.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 10px}
+.wx{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.wx svg{width:52px;height:52px}
+.t{font:700 30px/1 Oswald,sans-serif}
+.t small{font:500 14px Inter,sans-serif;color:var(--mute);margin-left:6px}
+.dl{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;margin-top:4px}
+.dl b{font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:12px;background:var(--chip)}
+.tag.a{background:var(--acc);color:#fff}.tag.c{background:var(--cold);color:#fff}.tag.h{background:var(--warm);color:#fff}
+.src{font-size:12px;color:var(--mute)}
+.none{color:var(--mute);font-size:14px}
+.cold{color:var(--cold)}.hot{color:var(--warm)}
+footer{color:var(--mute);font-size:13px;padding:30px 0 40px}
+footer a{color:inherit}
+.inj{border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+.inj h3{font:600 13px Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.inj ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.inj li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.inj .st{font-size:12px;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--chip);flex:none}
+.inj .st.o{background:#c81e1e;color:#fff}.inj .st.d{background:var(--acc);color:#fff}.inj .st.q{background:#f2c230;color:#1b1b1b}
+.inj em{font-style:normal;color:var(--mute)}
+.inj .tmh{font-weight:700;font-size:12px;color:var(--mute);margin-top:4px}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+</style></head><body>
+<header><div class="wrap top"><small id="kick">NFL season weather</small><h1 id="h1">Game-day weather for every NFL game</h1><p class="sub" id="sub"></p>
+<div class="stats" id="stats"></div></div></header>
+<nav><div class="wrap weeks" id="weeks" aria-label="Choose week"></div></nav>
+<main class="wrap">
+<div class="bar"><div class="seg" id="filt"><button data-f="all" aria-pressed="true">All games</button><button data-f="out" aria-pressed="false">Outdoors</button><button data-f="alert" aria-pressed="false">Weather alerts</button></div>
+<p class="note" id="upd"></p></div>
+<div id="list"></div>
+</main>
+<footer class="wrap">Schedule and scores: ESPN. Weather: Open-Meteo (forecast models for upcoming games, ERA5 reanalysis for past games), taken at each stadium for the hour of kickoff through the end of the game. Forecasts reach about 15 days out. Alerts flag wind 15+ mph, gusts 25+ mph, rain or snow, freezing (0°C or below) or 32°C+ temperatures at outdoor stadiums. Injury reports for offensive players (QB, RB, WR, TE and offensive line) come from ESPN for games in the next two weeks. Times are in your time zone.</footer>
+<script>
+{
+const D=/*DATA*/null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V=D.venues, now=new Date();
+const C=f=>Math.round((f-32)*5/9);
+let filter='all', wk=null;
+try{filter=localStorage.getItem('nflwx-filter')||'all'}catch(e){}
+const indoor=v=>v&&(v.roof==='dome'||v.roof==='canopy');
+const roofLabel={dome:'Dome',retractable:'Retractable roof',canopy:'Covered (fixed canopy)',open:'Open air'};
+function cond(c){if(c==null)return['?','Unknown'];
+ if(c>=95)return['storm','Thunderstorms'];if(c>=85)return['snow','Snow showers'];if(c>=80)return['rain','Rain showers'];
+ if(c>=71)return['snow','Snow'];if(c>=66)return['rain','Freezing rain'];if(c>=61)return['rain','Rain'];if(c>=51)return['rain','Drizzle'];
+ if(c>=45)return['fog','Fog'];if(c==3)return['cloud','Overcast'];if(c==2)return['part','Partly cloudy'];if(c==1)return['part','Mostly clear'];return['sun','Clear']}
+const IC={
+ sun:'<circle cx="26" cy="26" r="10" fill="#f6b21a"/><g stroke="#f6b21a" stroke-width="3" stroke-linecap="round"><path d="M26 6v6M26 40v6M6 26h6M40 26h6M12 12l4 4M36 36l4 4M12 40l4-4M36 16l4-4"/></g>',
+ part:'<circle cx="20" cy="20" r="9" fill="#f6b21a"/><path d="M16 40h22a8 8 0 0 0 0-16 11 11 0 0 0-21 3 7 7 0 0 0-1 13z" fill="#a9b6bf"/>',
+ cloud:'<path d="M12 38h26a9 9 0 0 0 0-18 12 12 0 0 0-23 3 8 8 0 0 0-3 15z" fill="#8f9ca6"/>',
+ rain:'<path d="M12 30h26a9 9 0 0 0 0-18 12 12 0 0 0-23 3 8 8 0 0 0-3 15z" fill="#7d8a94"/><g stroke="#2a6fdb" stroke-width="3" stroke-linecap="round"><path d="M16 36l-3 8M26 36l-3 8M36 36l-3 8"/></g>',
+ snow:'<path d="M12 30h26a9 9 0 0 0 0-18 12 12 0 0 0-23 3 8 8 0 0 0-3 15z" fill="#8f9ca6"/><g fill="#6aa3ff"><circle cx="15" cy="40" r="3"/><circle cx="26" cy="44" r="3"/><circle cx="37" cy="40" r="3"/></g>',
+ fog:'<g stroke="#8f9ca6" stroke-width="4" stroke-linecap="round"><path d="M8 18h36M12 26h30M8 34h36M14 42h24"/></g>',
+ storm:'<path d="M12 30h26a9 9 0 0 0 0-18 12 12 0 0 0-23 3 8 8 0 0 0-3 15z" fill="#5f6b74"/><path d="M27 30l-6 10h6l-3 9 9-12h-6l4-7z" fill="#f6b21a"/>',
+ dome:'<path d="M6 40a20 18 0 0 1 40 0z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M4 40h44" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 40a10 12 0 0 1 20 0" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>',
+ '?':'<circle cx="26" cy="26" r="16" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 5" opacity=".5"/>'};
+const svg=k=>`<svg viewBox="0 0 52 52" aria-hidden="true">${IC[k]}</svg>`;
+function flags(g){const v=V[g.venue],w=g.wx,f=[];if(!w||!v||v.roof!=='open')return f;
+ if(w.wind>=15)f.push(['a',`Wind ${Math.round(w.wind)} mph`]);else if(w.gust>=25)f.push(['a',`Gusts ${Math.round(w.gust)} mph`]);
+ const [k]=cond(w.code);
+ if(w.snow>=0.1||(k==='snow'&&(w.precip>=0.02||w.pop>=40)))f.push(['c','Snow']);
+ else if(w.precip>=0.05||w.pop>=50||(k==='rain'||k==='storm')&&w.precip>=0.02)f.push(['a',k==='storm'?'Storms':'Rain']);
+ if(w.temp!=null&&w.temp<=32)f.push(['c',`Freezing ${C(w.temp)}°C`]);if(w.temp!=null&&w.temp>=90)f.push(['h',`Heat ${C(w.temp)}°C`]);
+ return f}
+const fmtDay=d=>d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+const fmtTime=d=>d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const tz=Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().replace(/_/g,' ');
+function team(t,other,final){if(!t)return'<div class="tm">TBD</div><div></div>';
+ const lose=final&&other&&t.winner===false&&other.winner===true;
+ return `<div class="tm"><i style="background:#${esc(/^[0-9a-f]{6}$/i.test(t.color)?t.color:'666666')}"></i>${esc(t.short)}${t.record?` <em>${esc(t.record)}</em>`:''}</div><div class="sc${lose?' l':''}">${final||t.score&&g_live?esc(t.score):''}</div>`}
+let g_live=false;
+function wxBlock(g){const v=V[g.venue],w=g.wx,k=new Date(g.date);
+ if(!v)return`<div class="wx">${svg('?')}<div class="none">Site to be announced</div></div>`;
+ if(indoor(v))return`<div class="wx">${svg('dome')}<div><div class="t">Indoors</div><div class="none">${esc(roofLabel[v.roof])}: weather won't affect play${w&&w.temp!=null?`. Outside ${C(w.temp)}°C`:''}</div></div></div>`;
+ if(!w){const open=new Date(k.getTime()-15*864e5);
+  return`<div class="wx">${svg('?')}<div><div class="t" style="font-size:20px">${k<=now?'No weather data yet':'No forecast yet'}</div><div class="none">${k<=now?'Weather history for this game is still loading. It fills in on a later update.':open>now?`Forecast opens around ${open.toLocaleDateString(undefined,{month:'short',day:'numeric'})}`:'Forecast posts within the next few daily updates.'}</div></div></div>`}
+ const [ic,txt]=cond(w.code),t=C(w.temp),cl=w.temp<=32?'cold':w.temp>=88?'hot':'';
+ const p=w.snow>=0.1?`${w.snow.toFixed(1)} in snow`:w.pop!=null?`${w.pop}% precip${w.precip>=0.01?` (${w.precip.toFixed(2)} in)`:''}`:`${w.precip.toFixed(2)} in precip`;
+ return`<div class="wx">${svg(ic)}<div><div class="t ${cl}">${t}°C<small>${esc(txt)}</small></div><div class="dl"><span>Feels <b>${C(w.feels)}°</b></span><span>Wind <b>${Math.round(w.wind)}</b> mph${w.gust>=w.wind+8?`, gusts ${Math.round(w.gust)}`:''}</span><span>${esc(p)}</span>${C(w.tmax)-C(w.tmin)>=2?`<span>${C(w.tmin)}–${C(w.tmax)}° during game</span>`:''}</div></div></div>`}
+function injBlock(g){if(g.state==='post'||!g.home||g.home.abbr==='TBD')return'';
+ if(!g.inj)return new Date(g.date)>now?`<div class="inj"><h3>Offensive injuries</h3><div class="none">Injury report posts closer to game week.</div></div>`:'';
+ if(!g.inj.length)return`<div class="inj"><h3>Offensive injuries</h3><div class="none">No offensive players on the injury report.</div></div>`;
+ const cls=s=>/^Out|Injured Reserve|Physically|Suspension/.test(s)?'o':s==='Doubtful'?'d':s==='Questionable'?'q':'';
+ const lab=s=>s==='Injured Reserve'?'IR':s==='Physically Unable to Perform'?'PUP':s;
+ let last='',h='';for(const i of g.inj){if(i.team!==last){h+=`${last?'</ul>':''}<div class="tmh">${esc(i.team)}</div><ul>`;last=i.team}
+  h+=`<li><span class="st ${cls(i.status)}">${esc(lab(i.status))}</span><span><b>${esc(i.name)}</b> <em>${esc(i.pos)}${i.inj?' · '+esc(i.inj):''}</em></span></li>`}
+ return`<div class="inj"><h3>Offensive injuries</h3>${h}</ul></div>`}
+function card(g){const k=new Date(g.date),v=V[g.venue],final=g.state==='post',f=flags(g);g_live=g.state==='in';
+ const when=g.tbd?'Time TBD':fmtTime(k);
+ const status=final?`<b>${esc(g.detail||'Final')}</b>`:g.state==='in'?`<b style="color:var(--acc)">Live · ${esc(g.detail)}</b>`:when;
+ const src=g.wx&&v&&!indoor(v)?`<div class="src">${g.wx.kind==='observed'?'Observed weather at the stadium':'Forecast for kickoff through the final whistle'}</div>`:'';
+ return`<article class="g${f.length?' alert':''}"><div class="mu">${team(g.away,g.home,final)}${team(g.home,g.away,final)}</div>
+ <div class="meta"><span>${status}</span>${g.tv.length?`<span>${esc(g.tv.join(', '))}</span>`:''}<span>${v?esc(v.name)+', '+esc(v.city):'TBD'}</span>${v&&v.roof!=='open'?`<span>${esc(roofLabel[v.roof])}</span>`:''}${g.note?`<span>${esc(g.note)}</span>`:''}</div>
+ ${wxBlock(g)}${f.length?`<div class="tags">${f.map(([c,t])=>`<span class="tag ${c}">${esc(t)}</span>`).join('')}</div>`:''}${src}${injBlock(g)}</article>`}
+function head(gs,w){const out=gs.filter(g=>V[g.venue]&&V[g.venue].roof==='open'),wx=out.filter(g=>g.wx);
+ const windy=wx.filter(g=>g.wx.wind>=15||g.wx.gust>=25),wet=wx.filter(g=>flags(g).some(([,t])=>/Rain|Snow|Storm/.test(t)));
+ const cold=wx.slice().sort((a,b)=>a.wx.temp-b.wx.temp)[0];
+ const past=gs.length&&gs.every(g=>g.state==='post'),fut=!wx.length;
+ const name=w.label;let h;
+ if(!gs.length)h=`${name}: matchups not set yet`;
+ else if(fut)h=`${name}: forecasts not out yet`;
+ else{const bits=[];if(windy.length)bits.push(`${windy.length} windy game${windy.length>1?'s':''}`);
+  const sn=wet.filter(g=>flags(g).some(([,t])=>t==='Snow'));if(sn.length)bits.push(`snow in ${V[sn[0].venue].city.split(',')[0]}`);
+  else if(wet.length)bits.push(`rain at ${wet.length} game${wet.length>1?'s':''}`);
+  if(cold&&cold.wx.temp<=32)bits.push(`${C(cold.wx.temp)}°C in ${V[cold.venue].city.split(',')[0]}`);
+  h=bits.length?`${name}${past?' was':''}: ${bits.join(', ')}`:`${name}: ${past?'calm weather everywhere':'calm weather on tap'}`}
+ $('#h1').textContent=h;
+ $('#kick').textContent=`${D.season} NFL season · game-day weather`;
+ const s=new Date(w.start),e=new Date(new Date(w.end).getTime()-864e5);
+ $('#sub').textContent=`${gs.length} games, ${s.toLocaleDateString(undefined,{month:'short',day:'numeric'})} to ${e.toLocaleDateString(undefined,{month:'short',day:'numeric'})}. ${past?'Final scores with the weather that was observed at each stadium.':fut&&gs.length?'Forecasts appear about 15 days before kickoff.':'Kickoff forecasts for every outdoor stadium; indoor games are marked.'}`;
+ const st=[[out.length,'Outdoor games'],[wx.length?windy.length:'–','Windy (15+ mph)'],[wx.length?wet.length:'–','Rain or snow'],[cold?C(cold.wx.temp)+'°C':'–',cold?`Coldest kickoff: ${cold.home.short}`:'Coldest kickoff']];
+ $('#stats').innerHTML=st.map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('')}
+function render(){const w=D.weeks.find(x=>x.key===wk)||D.weeks[0];
+ let gs=D.games.filter(g=>g.week===w.key).sort((a,b)=>a.date<b.date?-1:1);head(gs,w);
+ if(filter==='out')gs=gs.filter(g=>V[g.venue]&&V[g.venue].roof!=='dome'&&V[g.venue].roof!=='canopy');
+ if(filter==='alert')gs=gs.filter(g=>flags(g).length);
+ const days=[];for(const g of gs){const d=fmtDay(new Date(g.date));let x=days.find(y=>y.d===d);if(!x)days.push(x={d,gs:[]});x.gs.push(g)}
+ $('#list').innerHTML=days.length?days.map(x=>`<h2>${esc(x.d)}</h2><div class="grid">${x.gs.map(card).join('')}</div>`).join(''):`<div class="empty">${filter==='alert'?'No weather alerts this week.':'No games to show.'}</div>`;
+ for(const b of document.querySelectorAll('#weeks button'))b.setAttribute('aria-current',b.dataset.k===w.key);
+ for(const b of document.querySelectorAll('#filt button'))b.setAttribute('aria-pressed',b.dataset.f===filter);
+ const cur=document.querySelector('#weeks [aria-current=true]');cur&&cur.scrollIntoView({block:'nearest',inline:'center'})}
+const short=w=>w.key[0]==='w'?w.label.replace('Week ','Wk '):({'Wild Card':'Wild Card','Divisional Round':'Divisional','Conference Championships':'Conf. title','Super Bowl':'Super Bowl'})[w.label]||w.label;
+$('#weeks').innerHTML=D.weeks.map(w=>`<button data-k="${esc(w.key)}" class="${w.current?'now':''}" aria-current="false">${esc(short(w))}</button>`).join('');
+const upd=new Date(D.updated);$('#upd').textContent=`Updated ${upd.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · times in ${tz}`;
+function fromHash(){const h=location.hash.slice(1);wk=D.weeks.some(w=>w.key===h)?h:(D.weeks.find(w=>w.current)||D.weeks.find(w=>new Date(w.end)>now)||D.weeks[D.weeks.length-1]).key;render()}
+$('#weeks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wk=b.dataset.k;try{history.replaceState(null,'','#'+wk)}catch(x){location.hash=wk}render()});
+$('#filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;try{localStorage.setItem('nflwx-filter',filter)}catch(x){}render()});
+addEventListener('hashchange',fromHash);fromHash();
+}
+</script></body></html>

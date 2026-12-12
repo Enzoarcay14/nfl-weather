@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Pull NFL schedule (ESPN) + game-window weather (Open-Meteo) and write data.json."""
+import json, sys, urllib.request, urllib.parse, datetime as dt, time
+
+YEAR = int(sys.argv[2]) if len(sys.argv) > 2 else 2026
+OUT = sys.argv[1] if len(sys.argv) > 1 else 'data.json'
+ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard'
+
+# venue id -> (lat, lon, roof)  roof: open | dome | retractable | canopy
+VENUES = {
+ '11930':(48.2188,11.6247,'open'),'11931':(-22.9122,-43.2302,'open'),'11938':(42.7738,-78.7870,'open'),
+ '1353':(40.4531,-3.6883,'retractable'),'1781':(48.9245,2.3602,'open'),'2455':(51.5560,-0.2796,'open'),
+ '3493':(29.9511,-90.0812,'dome'),'3622':(39.0489,-94.4839,'open'),'3628':(35.2258,-80.8528,'open'),
+ '3673':(47.5952,-122.3316,'open'),'3679':(41.5061,-81.6995,'open'),'3687':(32.7473,-97.0945,'retractable'),
+ '3712':(30.3239,-81.6373,'open'),'3719':(38.9078,-76.8645,'open'),'3727':(42.3400,-83.0456,'dome'),
+ '3738':(42.0909,-71.2643,'open'),'3752':(40.4468,-80.0158,'open'),'3798':(44.5013,-88.0622,'open'),
+ '3806':(39.9008,-75.1675,'open'),'3810':(36.1665,-86.7713,'open'),'3812':(39.7601,-86.1639,'retractable'),
+ '3814':(39.2780,-76.6227,'open'),'3839':(40.8135,-74.0745,'open'),'3874':(39.0955,-84.5160,'open'),
+ '3886':(27.9759,-82.5033,'open'),'3891':(29.6847,-95.4107,'retractable'),'3933':(41.8623,-87.6167,'open'),
+ '3937':(39.7439,-105.0201,'open'),'3948':(25.9580,-80.2389,'open'),'3970':(33.5276,-112.2626,'retractable'),
+ '4738':(37.4030,-121.9700,'open'),'5239':(44.9737,-93.2577,'dome'),'5348':(33.7554,-84.4008,'retractable'),
+ '5534':(51.6043,-0.0664,'open'),'6501':(36.0909,-115.1833,'dome'),'7065':(33.9535,-118.3392,'canopy'),
+ '8219':(19.3029,-99.1505,'open'),'9119':(-37.8200,144.9834,'open'),
+}
+
+def get(url, tries=6):
+    for i in range(tries):
+        try:
+            if 'open-meteo' in url: time.sleep(1.5)
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent':'nfl-weather-page'}), timeout=30) as r:
+                return json.load(r)
+        except Exception as e:
+            if '429' in str(e) and 'open-meteo' in url: raise
+            if i == tries-1: raise
+            time.sleep(3*(i+1))
+
+def geocode(city, country):
+    q = urllib.parse.urlencode({'name': city, 'count': 5})
+    res = get('https://geocoding-api.open-meteo.com/v1/search?' + q).get('results') or []
+    for r in res:
+        if not country or country.lower() in (r.get('country','').lower(), 'usa' if r.get('country_code')=='US' else ''):
+            return r['latitude'], r['longitude']
+    return (res[0]['latitude'], res[0]['longitude']) if res else None
+
+now = dt.datetime.now(dt.timezone.utc)
+today = now.date()
+cur = get(ESPN)
+cur_type, cur_week = cur['season']['type'], (cur.get('week') or {}).get('number')
+cal = cur['leagues'][0]['calendar']
+
+weeks, games, venues = [], [], {}
+for st in cal:
+    stype = int(st['value'])
+    if stype not in (2, 3): continue
+    for ent in st.get('entries', []):
+        wk = int(ent['value'])
+        d = get(f'{ESPN}?dates={YEAR}&seasontype={stype}&week={wk}')
+        key = f'{"w" if stype==2 else "p"}{wk}'
+        weeks.append({'key': key, 'label': ent['label'], 'start': ent['startDate'], 'end': ent['endDate'],
+                      'current': stype == cur_type and wk == cur_week})
+        for e in d.get('events', []):
+            c = e['competitions'][0]
+            v = c.get('venue') or {}
+            a = v.get('address') or {}
+            teams = {}
+            for t in c.get('competitors', []):
+                tm = t.get('team', {})
+                teams[t.get('homeAway')] = {'abbr': tm.get('abbreviation','TBD'), 'name': tm.get('displayName','TBD'),
+                    'short': tm.get('shortDisplayName') or tm.get('name') or 'TBD', 'color': tm.get('color') or '666666',
+                    'score': t.get('score'), 'winner': t.get('winner'),
+                    'record': next((r['summary'] for r in t.get('records', []) if r.get('type')=='total'), None)}
+            stt = (e.get('status') or {}).get('type', {})
+            bc = [n for b in c.get('broadcasts', []) for n in b.get('names', [])]
+            vid = v.get('id')
+            if vid and vid not in venues:
+                if vid in VENUES:
+                    lat, lon, roof = VENUES[vid]
+                else:
+                    g = geocode(a.get('city',''), a.get('country',''))
+                    lat, lon = g if g else (None, None)
+                    roof = 'retractable' if v.get('indoor') else 'open'
+                venues[vid] = {'name': v.get('fullName'), 'city': ', '.join(x for x in [a.get('city'), a.get('state') or a.get('country')] if x),
+                               'lat': lat, 'lon': lon, 'roof': roof}
+            games.append({'id': e['id'], 'week': key, 'date': e['date'], 'tbd': not c.get('timeValid', True),
+                          'state': stt.get('state'), 'detail': stt.get('shortDetail'), 'venue': vid,
+                          'neutral': c.get('neutralSite'), 'note': next((n.get('headline') for n in c.get('notes', [])), None),
+                          'tv': bc[:2], 'home': teams.get('home'), 'away': teams.get('away')})
+
+# ---- weather ----
+HV = 'temperature_2m,apparent_temperature,precipitation,snowfall,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m'
+UNITS = '&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=GMT'
+arch_end = today - dt.timedelta(days=6)
+fc_start, fc_end = today - dt.timedelta(days=7), today + dt.timedelta(days=15)
+
+def kick(g): return dt.datetime.fromisoformat(g['date'].replace('Z', '+00:00'))
+
+hourly = {}  # (venue, 'YYYY-MM-DDTHH:00') -> dict
+import os, hashlib
+CACHE = os.environ.get('NFLWX_CACHE', os.path.join(os.path.dirname(os.path.abspath(OUT)), 'wxcache'))
+os.makedirs(CACHE, exist_ok=True)
+OM_DOWN = False
+def load(vid, url, src):
+    global OM_DOWN
+    f = os.path.join(CACHE, hashlib.sha1(url.encode()).hexdigest() + '.json')
+    if src == 'observed' and os.path.exists(f):
+        h = json.load(open(f))
+    else:
+        if OM_DOWN: return
+        try: h = get(url).get('hourly') or {}
+        except Exception as ex:
+            if '429' in str(ex): OM_DOWN = True
+            print('weather failed', vid, src, ex, file=sys.stderr); return
+        if src == 'observed': json.dump(h, open(f, 'w'))
+    for i, t in enumerate(h.get('time', [])):
+        hourly[(vid, t)] = {k: h[k][i] for k in h if k != 'time'} | {'src': src}
+
+by_venue = {}
+for g in games:
+    if g['venue'] and venues[g['venue']]['lat'] is not None: by_venue.setdefault(g['venue'], []).append(g)
+for vid, gs in by_venue.items():
+    v = venues[vid]; base = f"latitude={v['lat']}&longitude={v['lon']}"
+    days = [kick(g).date() for g in gs]
+    old = [d for d in days if d <= arch_end]
+    if old:
+        load(vid, f"https://archive-api.open-meteo.com/v1/archive?{base}&start_date={min(old)}&end_date={max(old)+dt.timedelta(days=1)}&hourly={HV}{UNITS}", 'observed')
+    near = [d for d in days if fc_start <= d <= fc_end]
+    if near:
+        s, e = max(min(near) - dt.timedelta(days=0), fc_start), min(max(near) + dt.timedelta(days=1), fc_end)
+        load(vid, f"https://api.open-meteo.com/v1/forecast?{base}&start_date={s}&end_date={e}&hourly={HV},precipitation_probability{UNITS}", 'forecast')
+
+# ---- NWS fallback for upcoming US games Open-Meteo could not cover ----
+import re
+def nws_get(url):
+    req = urllib.request.Request(url, headers={'User-Agent': 'nfl-weather-page (personal project)', 'Accept': 'application/geo+json'})
+    for i in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r: return json.load(r)
+        except Exception:
+            if i == 3: raise
+            time.sleep(3*(i+1))
+def dur_hours(p):
+    m = re.match(r'P(?:(\d+)D)?T?(?:(\d+)H)?', p); return int(m.group(1) or 0)*24 + int(m.group(2) or 0) or 1
+def expand(series, per_hour_total=False):
+    out = {}
+    for v in (series or {}).get('values', []):
+        st, du = v['validTime'].split('/'); n = dur_hours(du)
+        t0 = dt.datetime.fromisoformat(st).astimezone(dt.timezone.utc)
+        for i in range(n):
+            val = v['value']
+            if per_hour_total and val is not None: val = val / n
+            out[(t0 + dt.timedelta(hours=i)).strftime('%Y-%m-%dT%H:00')] = val
+    return out
+WXC = [('thunder', 95), ('freezing', 66), ('snow', 73), ('sleet', 73), ('rain_showers', 81), ('drizzle', 53), ('rain', 63), ('fog', 45)]
+def nws_load(vid):
+    v = venues[vid]
+    pt = nws_get(f"https://api.weather.gov/points/{v['lat']:.4f},{v['lon']:.4f}")['properties']
+    gd = nws_get(pt['forecastGridData'])['properties']
+    c2f = lambda x: None if x is None else x * 9 / 5 + 32
+    k2m = lambda x: None if x is None else x / 1.609344
+    T, A, W, G = expand(gd.get('temperature')), expand(gd.get('apparentTemperature')), expand(gd.get('windSpeed')), expand(gd.get('windGust'))
+    P, Q, S = expand(gd.get('probabilityOfPrecipitation')), expand(gd.get('quantitativePrecipitation'), True), expand(gd.get('snowfallAmount'), True)
+    H, SK = expand(gd.get('relativeHumidity')), expand(gd.get('skyCover'))
+    WX = {}
+    for val in (gd.get('weather') or {}).get('values', []):
+        st, du = val['validTime'].split('/'); t0 = dt.datetime.fromisoformat(st).astimezone(dt.timezone.utc)
+        kinds = ' '.join((w or {}).get('weather') or '' for w in val['value'] or [])
+        for i in range(dur_hours(du)): WX[(t0 + dt.timedelta(hours=i)).strftime('%Y-%m-%dT%H:00')] = kinds
+    for t in T:
+        code = next((c for key, c in WXC if key in WX.get(t, '')), None)
+        if code is None or (P.get(t) or 0) < 30:
+            sk = SK.get(t) or 0; code = 3 if sk >= 88 else 2 if sk >= 50 else 1 if sk >= 20 else 0
+        hourly[(vid, t)] = {'temperature_2m': c2f(T[t]), 'apparent_temperature': c2f(A.get(t)), 'wind_speed_10m': k2m(W.get(t)),
+            'wind_gusts_10m': k2m(G.get(t)), 'precipitation_probability': P.get(t), 'precipitation': (Q.get(t) or 0) / 25.4,
+            'snowfall': (S.get(t) or 0) / 25.4, 'relative_humidity_2m': H.get(t), 'weather_code': code, 'src': 'forecast'}
+need = set()
+for g in games:
+    k = kick(g)
+    if g['venue'] and venues[g['venue']]['lat'] is not None and now - dt.timedelta(hours=4) < k < now + dt.timedelta(days=7) \
+       and (g['venue'], k.strftime('%Y-%m-%dT%H:00')) not in hourly and 'USA' in (venues[g['venue']]['city'] + ' USA' if len(venues[g['venue']]['city'].split(', ')[-1]) == 2 else ''):
+        need.add(g['venue'])
+for vid in sorted(need):
+    try: nws_load(vid)
+    except Exception as ex: print('nws failed', vid, ex, file=sys.stderr)
+print('nws venues', len(need), 'open-meteo down' if OM_DOWN else '', file=sys.stderr)
+
+for g in games:
+    k = kick(g); g['wx'] = None
+    if not g['venue'] or g['tbd'] and g['state'] == 'pre' and k.date() > fc_end: continue
+    end = k + dt.timedelta(hours=3, minutes=15)
+    rows = []
+    t = k.replace(minute=0)
+    while t <= end:
+        r = hourly.get((g['venue'], t.strftime('%Y-%m-%dT%H:00')))
+        if r: rows.append(r)
+        t += dt.timedelta(hours=1)
+    if not rows: continue
+    def col(n): return [r[n] for r in rows if r.get(n) is not None]
+    first = rows[0]
+    observed = k < now - dt.timedelta(hours=1) and first['src'] == 'observed' or (k + dt.timedelta(hours=4) < now)
+    g['wx'] = {
+        'kind': 'observed' if observed else 'forecast',
+        'temp': first.get('temperature_2m'), 'feels': first.get('apparent_temperature'),
+        'tmin': min(col('temperature_2m'), default=None), 'tmax': max(col('temperature_2m'), default=None),
+        'wind': max(col('wind_speed_10m'), default=None), 'gust': max(col('wind_gusts_10m'), default=None),
+        'precip': round(sum(col('precipitation')), 2), 'snow': round(sum(col('snowfall')), 2),
+        'pop': max(col('precipitation_probability'), default=None),
+        'code': max(col('weather_code'), default=None), 'hum': first.get('relative_humidity_2m'),
+    }
+
+# ---- injury reports (offense) for upcoming games ----
+OFF = {'QB','RB','FB','WR','TE','OT','G','C','OL','T'}
+RANK = {'Out':0,'Injured Reserve':1,'Physically Unable to Perform':1,'Suspension':2,'Doubtful':3,'Questionable':4,'Day-To-Day':5}
+for g in games:
+    k = kick(g)
+    if g['state'] == 'post' or k > now + dt.timedelta(days=14) or not g['home'] or g['home']['abbr'] == 'TBD': continue
+    try: sm = get(f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={g['id']}")
+    except Exception as ex:
+        print('injuries failed', g['id'], ex, file=sys.stderr); continue
+    out = []
+    for t in sm.get('injuries', []):
+        ab = (t.get('team') or {}).get('abbreviation')
+        for i in t.get('injuries', []):
+            a = i.get('athlete') or {}; pos = (a.get('position') or {}).get('abbreviation')
+            if pos not in OFF: continue
+            det = i.get('details') or {}
+            out.append({'team': ab, 'name': a.get('displayName'), 'pos': pos, 'status': i.get('status'),
+                        'inj': det.get('type') if det.get('type') not in (None, 'Not Specified') else None})
+    out.sort(key=lambda x: (x['team'] != g['away']['abbr'], RANK.get(x['status'], 6), x['name'] or ''))
+    g['inj'] = out
+
+json.dump({'season': YEAR, 'updated': now.strftime('%Y-%m-%dT%H:%MZ'), 'injThrough': str(today + dt.timedelta(days=14)), 'forecastThrough': str(fc_end),
+           'weeks': weeks, 'venues': venues, 'games': games}, open(OUT, 'w'), separators=(',', ':'))
+print(f'{len(games)} games, {len(venues)} venues, {sum(1 for g in games if g["wx"])} with weather -> {OUT}', file=sys.stderr)
