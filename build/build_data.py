@@ -234,7 +234,7 @@ def tot(cat, key):
     try: return float(cat['totals'][cat['keys'].index(key)])
     except Exception: return 0.0
 def dst_for(g):
-    f = os.path.join(CACHE, f"dst-{g['id']}.json")
+    f = os.path.join(CACHE, f"box2-{g['id']}.json")
     if os.path.exists(f): return json.load(open(f))
     sm = get(f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={g['id']}")
     bx = sm.get('boxscore') or {}
@@ -244,6 +244,11 @@ def dst_for(g):
         per[ab] = {'sacks': tot(c.get('defensive', {}), 'sacks'), 'int': tot(c.get('interceptions', {}), 'interceptions'),
                    'td': tot(c.get('defensive', {}), 'defensiveTouchdowns') + tot(c.get('kickReturns', {}), 'kickReturnTouchdowns') + tot(c.get('puntReturns', {}), 'puntReturnTouchdowns'),
                    'fl': tot(c.get('fumbles', {}), 'fumblesLost')}
+    offy = {}
+    for tm in bx.get('teams', []):
+        st = {x['name']: x.get('displayValue') for x in tm.get('statistics', [])}
+        num = lambda k: float(str(st.get(k) or 0).replace(',', '') or 0)
+        offy[tm['team']['abbreviation']] = {'tot': num('totalYards'), 'rush': num('rushingYards'), 'pass': num('netPassingYards')}
     sf = {}
     for sp in sm.get('scoringPlays', []):
         if (sp.get('type') or {}).get('abbreviation') == 'SF': ab = (sp.get('team') or {}).get('abbreviation'); sf[ab] = sf.get(ab, 0) + 1
@@ -255,6 +260,7 @@ def dst_for(g):
         pa = int(op['score'] or 0)
         st = {'sacks': m['sacks'], 'int': m['int'], 'fr': o['fl'], 'td': m['td'], 'sf': sf.get(me['abbr'], 0), 'pa': pa}
         st['pts'] = st['sacks'] + 2*st['int'] + 2*st['fr'] + 6*st['td'] + 2*st['sf'] + pa_pts(pa)
+        st['off'] = offy.get(me['abbr'])
         out[me['abbr']] = st
     json.dump(out, open(f, 'w'))
     return out
@@ -289,6 +295,22 @@ for g in games:
     sr = seasonrank.get(g['week'], {})
     g['defrank'] = {s['abbr']: sr.get(s['abbr']) for s in (g['home'], g['away']) if s}
 
+# season offense per game from finished games
+offs = {}
+for g in games:
+    for ab, st in (g.get('dst') or {}).items():
+        o = st.get('off')
+        if not o: continue
+        a = offs.setdefault(ab, {'g': 0, 'tot': 0, 'rush': 0, 'pass': 0}); a['g'] += 1
+        for k in ('tot', 'rush', 'pass'): a[k] += o[k]
+names = {}
+for g in games:
+    for t in (g['home'], g['away']):
+        if t and t['abbr'] != 'TBD': names[t['abbr']] = t['short']
+offense = [{'team': ab, 'name': names.get(ab, ab), 'g': a['g'], 'tot': round(a['tot']/a['g'], 1), 'rush': round(a['rush']/a['g'], 1), 'pass': round(a['pass']/a['g'], 1)} for ab, a in offs.items() if a['g']]
+for g in games:
+    for st in (g.get('dst') or {}).values(): st.pop('off', None)
+
 json.dump({'season': YEAR, 'updated': now.strftime('%Y-%m-%dT%H:%MZ'), 'injThrough': str(today + dt.timedelta(days=14)), 'forecastThrough': str(fc_end),
-           'weeks': weeks, 'venues': venues, 'games': games}, open(OUT, 'w'), separators=(',', ':'))
+           'weeks': weeks, 'venues': venues, 'offense': offense, 'games': games}, open(OUT, 'w'), separators=(',', ':'))
 print(f'{len(games)} games, {len(venues)} venues, {sum(1 for g in games if g["wx"])} with weather -> {OUT}', file=sys.stderr)

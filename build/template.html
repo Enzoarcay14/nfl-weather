@@ -78,6 +78,8 @@ footer a{color:inherit}
 .dr table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
 .dr th,.dr td{padding:8px 12px;text-align:start;border-bottom:1px solid var(--line)}
 .dr th{font-size:13px;color:var(--mute);font-weight:600}
+.ot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.ot h3{font-size:20px;margin:0}.ot .note{margin:0 0 8px}.dr em{font-style:normal;color:var(--mute);font-size:13px}
 .dr td.n{font-variant-numeric:tabular-nums}
 .dr td,.dr th{white-space:nowrap}
 @media(max-width:600px){.dr th,.dr td{padding:7px 8px}}
@@ -91,7 +93,7 @@ footer a{color:inherit}
 <p class="note" id="upd"></p></div>
 <div id="list"></div>
 </main>
-<footer class="wrap">Schedule and scores: ESPN. Weather: Open-Meteo (forecast models for upcoming games, ERA5 reanalysis for past games), taken at each stadium for the hour of kickoff through the end of the game. Forecasts reach about 15 days out. Alerts flag wind 15+ mph, gusts 25+ mph, rain or snow, freezing (0°C or below) or 32°C+ temperatures at outdoor stadiums. Fantasy defense ranks use ESPN standard D/ST scoring (sack 1, interception 2, fumble recovery 2, defensive or return TD 6, safety 2, plus 5 to -5 for points allowed), ranked by points per game from earlier weeks; green is top 8, red bottom 8. Injury reports for offensive players (QB, RB, WR, TE and offensive line) come from ESPN for games in the next two weeks. Times are in your time zone.</footer>
+<footer class="wrap">Schedule and scores: ESPN. Weather: Open-Meteo (forecast models for upcoming games, ERA5 reanalysis for past games), taken at each stadium for the hour of kickoff through the end of the game. Forecasts reach about 15 days out. Alerts flag wind 15+ mph, gusts 25+ mph, rain or snow, freezing (0°C or below) or 32°C+ temperatures at outdoor stadiums. Fantasy defense ranks use ESPN standard D/ST scoring (sack 1, interception 2, fumble recovery 2, defensive or return TD 6, safety 2, plus 5 to -5 for points allowed), ranked by points per game from earlier weeks; green is top 8, red bottom 8. Offense rankings average each team's total, rushing and net passing yards per game from ESPN box scores of every finished game (passing yards stand in for air yards, which ESPN doesn't publish). Injury reports for offensive players (QB, RB, WR, TE and offensive line) come from ESPN for games in the next two weeks. Times are in your time zone.</footer>
 <script>
 {
 const D=/*DATA*/null;
@@ -148,6 +150,10 @@ function defBlock(g){if(!g.home||!g.away||g.home.abbr==='TBD')return'';
   const wk=d?`<span><b>${esc(t.short)}</b> ${d.pts} pts <em>(${d.sacks} sacks, ${d.int} INT, ${d.fr} FR${d.td?`, ${d.td} TD`:''}${d.sf?`, ${d.sf} safety`:''}, ${d.pa} allowed)</em></span>`:'';
   return`<div>${season}${wk}</div>`};
  return g.dst?`<div class="def"><h3>Fantasy defense this game (rank among the week's defenses)</h3>${row(g.away)}${row(g.home)}</div>`:''}
+function offTables(){const O=D.offense||[];if(!O.length)return'';
+ const t=(k,title,note)=>{const rows=O.slice().sort((a,b)=>b[k]-a[k]);let prev=null,r=0;
+  return`<div><h3>${title}</h3><p class="note">${note}</p><div class="scroll"><table><thead><tr><th>Rank</th><th>Team</th><th>Yds/game</th></tr></thead><tbody>${rows.map((x,i)=>{if(x[k]!==prev){r=i+1;prev=x[k]}return`<tr><td><span class="rk ${rkc(r)}">#${r}</span></td><td><b>${esc(x.name)}</b> <em>${x.g} gp</em></td><td class="n">${x[k].toFixed(1)}</td></tr>`}).join('')}</tbody></table></div></div>`};
+ return`<section class="dr off"><h2>Offense rankings <small>Current season, every finished game through ${esc(new Date(D.updated).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</small></h2><div class="ot">${t('tot','Total offense','Total yards per game')}${t('rush','Rushing','Rushing yards per game')}${t('pass','Passing (air)','Net passing yards per game')}</div></section>`}
 function defTable(w,gs){const rows=[];for(const g of gs)for(const [t,o] of [[g.away,g.home],[g.home,g.away]]){if(!t||t.abbr==='TBD')continue;const r=(g.defrank||{})[t.abbr],d=(g.dst||{})[t.abbr];rows.push({t,o,r,d,g})}
  if(!rows.some(x=>x.r))return'';
  const played=rows.filter(x=>x.d).length;
@@ -191,7 +197,7 @@ function render(){const w=D.weeks.find(x=>x.key===wk)||D.weeks[0];
  if(filter==='out')gs=gs.filter(g=>V[g.venue]&&V[g.venue].roof!=='dome'&&V[g.venue].roof!=='canopy');
  if(filter==='alert')gs=gs.filter(g=>flags(g).length);
  const days=[];for(const g of gs){const d=fmtDay(new Date(g.date));let x=days.find(y=>y.d===d);if(!x)days.push(x={d,gs:[]});x.gs.push(g)}
- $('#list').innerHTML=(days.length?days.map(x=>`<h2>${esc(x.d)}</h2><div class="grid">${x.gs.map(card).join('')}</div>`).join(''):`<div class="empty">${filter==='alert'?'No weather alerts this week.':'No games to show.'}</div>`)+defTable(w,D.games.filter(g=>g.week===w.key));
+ $('#list').innerHTML=(days.length?days.map(x=>`<h2>${esc(x.d)}</h2><div class="grid">${x.gs.map(card).join('')}</div>`).join(''):`<div class="empty">${filter==='alert'?'No weather alerts this week.':'No games to show.'}</div>`)+defTable(w,D.games.filter(g=>g.week===w.key))+offTables();
  for(const b of document.querySelectorAll('#weeks button'))b.setAttribute('aria-current',b.dataset.k===w.key);
  for(const b of document.querySelectorAll('#filt button'))b.setAttribute('aria-pressed',b.dataset.f===filter);
  const cur=document.querySelector('#weeks [aria-current=true]');cur&&cur.scrollIntoView({block:'nearest',inline:'center'})}
