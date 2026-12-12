@@ -13,9 +13,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 h1,h2,h3,.num{font-family:Oswald,Impact,"Arial Narrow",sans-serif;font-weight:700;letter-spacing:.01em}
 header{background:var(--field);color:#fff;background-image:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(255,255,255,.13) calc(10% - 2px) 10%)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
-.top{padding:26px 0 18px}
+.top{padding-top:26px;padding-bottom:18px}
 .top small{display:block;font-weight:600;opacity:.85}
 h1{font-size:clamp(30px,5vw,50px);line-height:1.05;margin:6px 0 8px}
+h1.tick{position:relative;overflow:hidden;white-space:nowrap;margin:6px -18px 8px;padding:4px 0;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tk{display:inline-flex;animation:tick var(--dur,60s) linear infinite}
+.tk:hover{animation-play-state:paused}
+.tr{display:inline-flex;align-items:baseline;flex:none}
+.tr span{padding:0 4px}.tr i{font-style:normal;color:var(--acc);padding:0 18px}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tk{animation:none;white-space:normal}.tr+.tr{display:none}h1.tick{white-space:normal;mask-image:none;margin-inline:0}}
+
 .sub{opacity:.9;margin:0;max-width:70ch}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.18);border-top:1px solid rgba(255,255,255,.18);margin-top:20px}
 .stats>div{background:var(--field2);padding:12px 14px}
@@ -93,7 +102,7 @@ footer a{color:inherit}
 .mine em{font-style:normal;color:var(--mute)}.mine span{margin-left:auto;font-size:12px;font-weight:600;color:var(--field)}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 </style></head><body>
-<header><div class="wrap top"><small id="kick">NFL season weather</small><h1 id="h1">Game-day weather for every NFL game</h1><p class="sub" id="sub"></p>
+<header><div class="wrap top"><small id="kick">NFL season weather</small><h1 class="tick" id="h1" aria-live="off"><span class="sr" id="h1t">Game-day weather for every NFL game</span><span class="tk" id="tk" aria-hidden="true"></span></h1><p class="sub" id="sub"></p>
 <div class="stats" id="stats"></div></div></header>
 <nav><div class="wrap weeks" id="weeks" aria-label="Choose week"></div></nav>
 <main class="wrap">
@@ -197,7 +206,14 @@ function head(gs,w){const out=gs.filter(g=>V[g.venue]&&V[g.venue].roof==='open')
   else if(wet.length)bits.push(`rain at ${wet.length} game${wet.length>1?'s':''}`);
   if(cold&&cold.wx.temp<=32)bits.push(`${C(cold.wx.temp)}°C in ${V[cold.venue].city.split(',')[0]}`);
   h=bits.length?`${name}${past?' was':''}: ${bits.join(', ')}`:`${name}: ${past?'calm weather everywhere':'calm weather on tap'}`}
- $('#h1').textContent=h;
+ $('#h1t').textContent=h;
+ const items=[h,...gs.filter(g=>g.away&&g.home).map(g=>{const v=V[g.venue],w=g.wx;let t=`${g.away.abbr} @ ${g.home.abbr}`;
+  if(g.state==='post')t+=` final ${g.away.score}-${g.home.score}`;
+  if(v&&v.roof!=='open')t+=' · indoors';else if(w){t+=` · ${C(w.temp)}°C ${cond(w.code)[1].toLowerCase()}`;if(w.wind>=15)t+=`, wind ${Math.round(w.wind)} mph`}
+  return t})];
+ const run=items.map(x=>`<span>${esc(x)}</span>`).join('<i>•</i>');
+ const tk=$('#tk');tk.innerHTML=`<span class="tr">${run}<i>•</i></span><span class="tr">${run}<i>•</i></span>`;
+ tk.style.setProperty('--dur',Math.max(30,items.join(' ').length*0.12)+'s');
  $('#kick').textContent=`${D.season} NFL season · game-day weather`;
  const s=new Date(w.start),e=new Date(new Date(w.end).getTime()-864e5);
  $('#sub').textContent=`${gs.length} games, ${s.toLocaleDateString(undefined,{month:'short',day:'numeric'})} to ${e.toLocaleDateString(undefined,{month:'short',day:'numeric'})}. ${past?'Final scores with the weather that was observed at each stadium.':fut&&gs.length?'Forecasts appear about 15 days before kickoff.':'Kickoff forecasts for every outdoor stadium; indoor games are marked.'}`;
@@ -214,7 +230,7 @@ function render(){const w=D.weeks.find(x=>x.key===wk)||D.weeks[0];
  $('#list').innerHTML=(days.length?days.map(x=>`<h2>${esc(x.d)}</h2><div class="grid">${x.gs.map(card).join('')}</div>`).join(''):`<div class="empty">${filter==='alert'?'No weather alerts this week.':'No games to show.'}</div>`)+defTable(w,D.games.filter(g=>g.week===w.key))+offTables();
  for(const b of document.querySelectorAll('#weeks button'))b.setAttribute('aria-current',b.dataset.k===w.key);
  for(const b of document.querySelectorAll('#filt button'))b.setAttribute('aria-pressed',b.dataset.f===filter);
- const cur=document.querySelector('#weeks [aria-current=true]');cur&&cur.scrollIntoView({block:'nearest',inline:'center'})}
+ const cur=document.querySelector('#weeks [aria-current=true]');if(cur){const c=$('#weeks');c.scrollLeft=cur.offsetLeft-c.offsetLeft-(c.clientWidth-cur.offsetWidth)/2}}
 const short=w=>w.key[0]==='w'?w.label.replace('Week ','Wk '):({'Wild Card':'Wild Card','Divisional Round':'Divisional','Conference Championships':'Conf. title','Super Bowl':'Super Bowl'})[w.label]||w.label;
 $('#weeks').innerHTML=D.weeks.map(w=>`<button data-k="${esc(w.key)}" class="${w.current?'now':''}" aria-current="false">${esc(short(w))}</button>`).join('');
 const upd=new Date(D.updated);$('#upd').textContent=`Updated ${upd.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · times in ${tz}`;
