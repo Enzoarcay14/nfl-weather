@@ -394,6 +394,31 @@ if any(r.get('players') for r in rosters):
                                             'slot': None if isinstance(pl, str) else pl.get('slot')})
     print('fantasy players matched', sum(len(v) for v in mine.values()), 'unmatched', unmatched, file=sys.stderr)
 
+# ---- % started (ESPN public fantasy data) for the owner's players, with change vs last week ----
+if mine:
+    try:
+        flt = json.dumps({"players": {"filterActive": {"value": True}, "sortPercOwned": {"sortPriority": 1, "sortAsc": False}, "limit": 1500}})
+        rq = urllib.request.Request(f'https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{YEAR}/segments/0/leaguedefaults/3?view=kona_player_info',
+                                    headers={'x-fantasy-filter': flt, 'User-Agent': 'nfl-weather-page'})
+        with urllib.request.urlopen(rq, timeout=60) as r: fp = json.load(r).get('players', [])
+        started = {' '.join(norm(x['player'].get('fullName'))): round(x['player'].get('ownership', {}).get('percentStarted') or 0, 1) for x in fp}
+        cur_key = next((w['key'] for w in weeks if w['current']), None)
+        prev_key = order[order.index(cur_key) - 1] if cur_key in order and order.index(cur_key) > 0 else None
+        snapf = lambda k: os.path.join(CACHE, f'started-{YEAR}-{k}.json')
+        prev = json.load(open(snapf(prev_key))) if prev_key and os.path.exists(snapf(prev_key)) else {}
+        if cur_key: json.dump(started, open(snapf(cur_key), 'w'))
+        for lst in mine.values():
+            for p in lst:
+                k = ' '.join(norm(p['name']))
+                if p.get('pos') == 'DEF':
+                    k = next((n for n in started if n.endswith(' dst') and n.split()[0] == k.split()[0]), k)
+                if k in started:
+                    p['started'] = started[k]
+                    if k in prev: p['startedChg'] = round(started[k] - prev[k], 1)
+        print('pct started matched', sum(1 for l in mine.values() for p in l if 'started' in p), 'prev week snapshot', bool(prev), file=sys.stderr)
+    except Exception as ex:
+        print('pct started failed', ex, file=sys.stderr)
+
 json.dump({'season': YEAR, 'updated': now.strftime('%Y-%m-%dT%H:%MZ'), 'injThrough': str(today + dt.timedelta(days=14)), 'forecastThrough': str(fc_end),
            'weeks': weeks, 'venues': venues, 'offense': offense, 'mine': mine, 'games': games}, open(OUT, 'w'), separators=(',', ':'))
 print(f'{len(games)} games, {len(venues)} venues, {sum(1 for g in games if g["wx"])} with weather -> {OUT}', file=sys.stderr)

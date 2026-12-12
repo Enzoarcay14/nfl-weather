@@ -89,6 +89,7 @@ footer a{color:inherit}
 .mine h3{font:600 13px Inter,sans-serif;color:var(--mute);margin:0 0 6px}
 .mine ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .mine li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--field) 12%,transparent)}
+.mine .ps{font-style:normal;font-size:13px}.mine .ps b.up{color:#15803d}.mine .ps b.dn{color:#c81e1e}
 .mine em{font-style:normal;color:var(--mute)}.mine span{margin-left:auto;font-size:12px;font-weight:600;color:var(--field)}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 </style></head><body>
@@ -100,7 +101,7 @@ footer a{color:inherit}
 <p class="note" id="upd"></p></div>
 <div id="list"></div>
 </main>
-<footer class="wrap">Schedule and scores: ESPN. Weather: Open-Meteo (forecast models for upcoming games, ERA5 reanalysis for past games), taken at each stadium for the hour of kickoff through the end of the game. Forecasts reach about 15 days out. Alerts flag wind 15+ mph, gusts 25+ mph, rain or snow, freezing (0°C or below) or 32°C+ temperatures at outdoor stadiums. Fantasy defense ranks use ESPN standard D/ST scoring (sack 1, interception 2, fumble recovery 2, defensive or return TD 6, safety 2, plus 5 to -5 for points allowed), ranked by points per game from earlier weeks; green is top 8, red bottom 8. Offense rankings average each team's total, rushing and net passing yards per game from ESPN box scores of every finished game (passing yards stand in for air yards, which ESPN doesn't publish). Injury reports for offensive players (QB, RB, WR, TE and offensive line) come from ESPN for games in the next two weeks. Times are in your time zone.</footer>
+<footer class="wrap">Schedule and scores: ESPN. Weather: Open-Meteo (forecast models for upcoming games, ERA5 reanalysis for past games), taken at each stadium for the hour of kickoff through the end of the game. Forecasts reach about 15 days out. Alerts flag wind 15+ mph, gusts 25+ mph, rain or snow, freezing (0°C or below) or 32°C+ temperatures at outdoor stadiums. Fantasy defense ranks use ESPN standard D/ST scoring (sack 1, interception 2, fumble recovery 2, defensive or return TD 6, safety 2, plus 5 to -5 for points allowed), ranked by points per game from earlier weeks; green is top 8, red bottom 8. Offense rankings average each team's total, rushing and net passing yards per game from ESPN box scores of every finished game (passing yards stand in for air yards, which ESPN doesn't publish). % started for your players is ESPN's league-wide figure; the +/- compares with the last update of the previous week. Injury reports for offensive players (QB, RB, WR, TE and offensive line) come from ESPN for games in the next two weeks. Times are in your time zone.</footer>
 <script>
 {
 const D=/*DATA*/null;
@@ -153,7 +154,7 @@ function wxBlock(g){const v=V[g.venue],w=g.wx,k=new Date(g.date);
 const rkc=r=>r<=8?'t':r>=25?'b':'';
 function mineBlock(g){const M=D.mine||{};if(!g.home||!g.away)return'';
  const ps=[...(M[g.away.abbr]||[]).map(p=>[g.away,p]),...(M[g.home.abbr]||[]).map(p=>[g.home,p])];if(!ps.length)return'';
- return`<div class="mine"><h3>Your fantasy players</h3><ul>${ps.map(([t,p])=>`<li><b>${esc(p.name)}</b> <em>${esc(p.pos||'')} · ${esc(t.abbr)}</em><span>${esc(p.fteam)}${p.slot?` · ${esc(p.slot)}`:''}</span></li>`).join('')}</ul></div>`}
+ return`<div class="mine"><h3>Your fantasy players</h3><ul>${ps.map(([t,p])=>`<li><b>${esc(p.name)}</b> <em>${esc(p.pos||'')} · ${esc(t.abbr)}</em>${p.started!=null?`<i class="ps">${p.started}% started${p.startedChg!=null?` <b class="${p.startedChg>0?'up':p.startedChg<0?'dn':''}">${p.startedChg>0?'+':''}${p.startedChg}</b>`:''}</i>`:''}<span>${esc(p.fteam)}${p.slot?` · ${esc(p.slot)}`:''}</span></li>`).join('')}</ul></div>`}
 function defBlock(g){if(!g.home||!g.away||g.home.abbr==='TBD')return'';
  const row=t=>{const r=(g.defrank||{})[t.abbr],d=(g.dst||{})[t.abbr];
   if(!d)return'';const season=`<span class="rk ${rkc(d.wrank)}">#${d.wrank}</span>`;
