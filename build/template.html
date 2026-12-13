@@ -106,8 +106,8 @@ footer a{color:inherit}
 .cp dl{margin:0;display:grid;gap:6px;font-size:14px}.cp dl div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px}.cp dt{color:var(--mute)}.cp dd{margin:0}
 .inj-t{color:#c81e1e}
 @media(max-width:600px){.cmp .pk,.cps{grid-template-columns:minmax(0,1fr)}}
-.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.jump button{font:600 14px Inter,sans-serif;color:#fff;background:rgba(255,255,255,.08);border:1.5px solid #fff;border-radius:18px;padding:0 14px;min-height:36px;cursor:pointer;
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0;padding:4px}
+.jump button{font:600 14px Inter,sans-serif;color:#fff;background:var(--field);border:1.5px solid #fff;border-radius:18px;padding:0 14px;min-height:36px;cursor:pointer;
  box-shadow:0 0 6px rgba(255,255,255,.9),0 0 14px rgba(255,255,255,.55),inset 0 0 6px rgba(255,255,255,.35);text-shadow:0 0 6px rgba(255,255,255,.6)}
 .jump button:hover{box-shadow:0 0 8px #fff,0 0 22px rgba(255,255,255,.8),inset 0 0 8px rgba(255,255,255,.5)}
 .jump button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
@@ -123,13 +123,13 @@ footer a{color:inherit}
 .mine em{font-style:normal;color:var(--mute)}.mine span{margin-left:auto;font-size:12px;font-weight:600;color:var(--field)}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 </style></head><body>
-<header><div class="wrap top"><small id="kick">NFL season weather</small><h1 class="tick" id="h1" aria-live="off"><span class="sr" id="h1t">Game-day weather for every NFL game</span><span class="tk" id="tk" aria-hidden="true"></span></h1><p class="sub" id="sub"></p><div class="jump"><button type="button" id="go-ss">Start / sit</button><button type="button" id="go-rk">Rankings</button></div>
+<header><div class="wrap top"><small id="kick">NFL season weather</small><h1 class="tick" id="h1" aria-live="off"><span class="sr" id="h1t">Game-day weather for every NFL game</span><span class="tk" id="tk" aria-hidden="true"></span></h1><p class="sub" id="sub"></p>
 <div class="stats" id="stats"></div></div></header>
 <nav><div class="wrap weeks" id="weeks" aria-label="Choose week"></div></nav>
 <main class="wrap">
 <div class="bar"><div class="seg" id="filt"><button data-f="all" aria-pressed="true">All games</button><button data-f="out" aria-pressed="false">Outdoors</button><button data-f="alert" aria-pressed="false">Weather alerts</button></div>
 <p class="note" id="upd"></p></div>
-<div id="list"></div>
+<div class="jump"><button type="button" id="go-ss">Start / sit</button><button type="button" id="go-rk">Rankings</button></div><div id="list"></div>
 </main>
 <footer class="wrap">Schedule and scores: ESPN. Weather: Open-Meteo (forecast models for upcoming games, ERA5 reanalysis for past games), taken at each stadium for the hour of kickoff through the end of the game. Forecasts reach about 15 days out. Alerts flag wind 15+ mph, gusts 25+ mph, rain or snow, freezing (0°C or below) or 32°C+ temperatures at outdoor stadiums. Fantasy defense ranks use ESPN standard D/ST scoring (sack 1, interception 2, fumble recovery 2, defensive or return TD 6, safety 2, plus 5 to -5 for points allowed), ranked by points per game from earlier weeks; green is top 8, red bottom 8. Offensive line ranks (OL #) combine two season-to-date stats from earlier weeks, each ranked 1 to 32: sacks allowed per dropback (lower is better) and rushing yards per carry; tap or hover a badge for the numbers. Offense rankings average each team's total, rushing and net passing yards per game from ESPN box scores of every finished game (passing yards stand in for air yards, which ESPN doesn't publish). % started for your players is ESPN's league-wide figure; the +/- compares with the last update of the previous week. Injury reports for offensive players (QB, RB, WR, TE and offensive line) come from ESPN for games in the next two weeks. Times are in your time zone.</footer>
 <script>
