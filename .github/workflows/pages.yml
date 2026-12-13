@@ -34,6 +34,7 @@ jobs:
           mkdir -p _site
           NFLWX_CACHE=wxcache python3 build/build_data.py _site/data.json
           python3 build/render.py build/template.html _site/data.json _site/index.html
+          cp -r static/. _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

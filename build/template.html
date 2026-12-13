@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>NFL game weather</title>
+<meta name="theme-color" content="#15593a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Game Weather"><meta name="application-name" content="Game Weather"><meta name="format-detection" content="telephone=no"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1320x2868.png"><link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1206x2622.png"><link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1290x2796.png"><link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1179x2556.png"><link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1284x2778.png"><link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1170x2532.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1125x2436.png"><link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1242x2688.png"><link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/launch-828x1792.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/launch-750x1334.png">
 <meta name="claude:search" content="A week-by-week board of every NFL game in the season with the weather at kickoff: temperature, wind, rain or snow chance, and whether the stadium is a dome. Pick a week to see forecasts for upcoming games and observed conditions with final scores for past ones. Works like a game-day weather report or fantasy football weather tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -132,6 +133,27 @@ footer a{color:inherit}
 .mine .ps{font-style:normal;font-size:13px}.mine .ps b.up{color:#15803d}.mine .ps b.dn{color:#c81e1e}
 .mine em{font-style:normal;color:var(--mute)}.mine span{margin-left:auto;font-size:12px;font-weight:600;color:var(--field)}
 .empty{padding:30px;text-align:center;color:var(--mute)}
+
+/* app polish */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;background:var(--bg)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{overscroll-behavior-x:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+button,a,input,select{touch-action:manipulation}
+button{-webkit-user-select:none;user-select:none;transition:transform .12s ease,background-color .18s ease,color .18s ease,box-shadow .18s ease}
+button:active{transform:scale(.96)}
+.weeks{-webkit-overflow-scrolling:touch;scrollbar-width:none}.weeks::-webkit-scrollbar{display:none}
+.g{transition:transform .18s ease,box-shadow .18s ease}
+@media (hover:hover){.g:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.18)}}
+#list{animation:fadein .35s ease both}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+footer{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+@media (display-mode:standalone){
+  header{padding-top:env(safe-area-inset-top)}
+  nav{top:env(safe-area-inset-top)}
+  body::before{content:"";position:fixed;z-index:20;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--field)}
+  body{-webkit-user-select:none;user-select:none}
+  input,.dr,.inj,table{-webkit-user-select:text;user-select:text}
+}
 </style></head><body>
 <header><div class="wrap top"><small id="kick">NFL season weather</small><h1 class="tick" id="h1" aria-live="off"><span class="sr" id="h1t">Game-day weather for every NFL game</span><span class="lab" aria-hidden="true"><span class="dot"></span>WEATHER<span class="pill" id="tkpill">LIVE</span></span><span class="vp" aria-hidden="true"><span class="tk" id="tk"></span></span></h1><p class="sub" id="sub"></p>
 <div class="stats" id="stats"></div></div></header>
@@ -307,4 +329,16 @@ $('#list').addEventListener('click',e=>{if(e.target.id!=='cmp-clear')return;cmpS
 addEventListener('pageshow',e=>{cmpSel=[null,null];if(e.persisted)render();for(const i of document.querySelectorAll('.cmp input'))i.value=''});
 addEventListener('hashchange',fromHash);fromHash();
 }
+
+/* installable app: offline shell + fresh data when reopened */
+(function(){
+  const host=location.hostname;
+  if('serviceWorker' in navigator && (location.protocol==='https:'||host==='localhost') && !/claude\.ai|claudeusercontent|anthropic/.test(host)){
+    addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  }
+  const loaded=Date.now();
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible' && Date.now()-loaded>20*60*1000 && navigator.onLine!==false) location.reload();
+  });
+})();
 </script></body></html>
