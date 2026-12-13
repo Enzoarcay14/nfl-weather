@@ -422,11 +422,20 @@ if any(r.get('players') for r in rosters):
 if mine:
     try:
         flt = json.dumps({"players": {"filterActive": {"value": True}, "sortPercOwned": {"sortPriority": 1, "sortAsc": False}, "limit": 1500}})
-        rq = urllib.request.Request(f'https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{YEAR}/segments/0/leaguedefaults/3?view=kona_player_info',
+        cur_key = next((w['key'] for w in weeks if w['current']), None)
+        spid = int(cur_key[1:]) if cur_key and cur_key[0] == 'w' else None
+        rq = urllib.request.Request(f'https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{YEAR}/segments/0/leaguedefaults/3?view=kona_player_info' + (f'&scoringPeriodId={spid}' if spid else ''),
                                     headers={'x-fantasy-filter': flt, 'User-Agent': 'nfl-weather-page'})
         with urllib.request.urlopen(rq, timeout=60) as r: fp = json.load(r).get('players', [])
         started = {' '.join(norm(x['player'].get('fullName'))): round(x['player'].get('ownership', {}).get('percentStarted') or 0, 1) for x in fp}
-        cur_key = next((w['key'] for w in weeks if w['current']), None)
+        info = {}
+        for x in fp:
+            pl = x['player']; k = ' '.join(norm(pl.get('fullName')))
+            proj = next((st.get('appliedTotal') for st in pl.get('stats', []) if st.get('statSourceId') == 1 and st.get('statSplitTypeId') == 1
+                         and st.get('scoringPeriodId') == spid and st.get('seasonId') == YEAR), None)
+            rk = [r['rank'] for r in (pl.get('rankings') or {}).get(str(spid), []) if r.get('rankType') == 'PPR' and r.get('rankSourceId') and r.get('rank')]
+            info[k] = {'proj': round(proj, 1) if proj is not None else None, 'ecr': round(sum(rk) / len(rk), 1) if rk else None,
+                       'experts': len(rk), 'inj': pl.get('injuryStatus')}
         prev_key = order[order.index(cur_key) - 1] if cur_key in order and order.index(cur_key) > 0 else None
         snapf = lambda k: os.path.join(CACHE, f'started-{YEAR}-{k}.json')
         prev = json.load(open(snapf(prev_key))) if prev_key and os.path.exists(snapf(prev_key)) else {}
@@ -436,6 +445,7 @@ if mine:
                 k = ' '.join(norm(p['name']))
                 if p.get('pos') == 'DEF':
                     k = next((n for n in started if n.endswith(' dst') and n.split()[0] == k.split()[0]), k)
+                if k in info: p.update({kk: v for kk, v in info[k].items() if v is not None})
                 if k in started:
                     p['started'] = started[k]
                     if k in prev: p['startedChg'] = round(started[k] - prev[k], 1)
@@ -444,5 +454,5 @@ if mine:
         print('pct started failed', ex, file=sys.stderr)
 
 json.dump({'season': YEAR, 'updated': now.strftime('%Y-%m-%dT%H:%MZ'), 'injThrough': str(today + dt.timedelta(days=14)), 'forecastThrough': str(fc_end),
-           'weeks': weeks, 'venues': venues, 'offense': offense, 'mine': mine, 'games': games}, open(OUT, 'w'), separators=(',', ':'))
+           'weeks': weeks, 'venues': venues, 'offense': offense, 'mine': mine, 'ssWeek': next((w['key'] for w in weeks if w['current']), None), 'games': games}, open(OUT, 'w'), separators=(',', ':'))
 print(f'{len(games)} games, {len(venues)} venues, {sum(1 for g in games if g["wx"])} with weather -> {OUT}', file=sys.stderr)

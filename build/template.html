@@ -91,6 +91,10 @@ footer a{color:inherit}
 .dr th{font-size:13px;color:var(--mute);font-weight:600}
 .ot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .ot h3{font-size:20px;margin:0}.ot .note{margin:0 0 8px}.dr em{font-style:normal;color:var(--mute);font-size:13px}
+.ss h3{font-size:20px;margin:16px 0 8px}.ss h3 small{font:600 13px Inter,sans-serif;color:var(--acc);margin-left:6px}
+.cl{display:inline-block;min-width:3.6em;text-align:center;font-weight:700;font-size:13px;padding:2px 8px;border-radius:9px;background:var(--chip)}
+.cl.s{background:#15803d;color:#fff}.cl.b{background:var(--chip)}.cl.x{background:transparent;color:var(--mute)}
+.ss tr.chg td{background:color-mix(in srgb,var(--acc) 10%,transparent)}.ss .wf{color:var(--acc)}
 .dr td.n{font-variant-numeric:tabular-nums}
 .dr td,.dr th{white-space:nowrap}
 @media(max-width:600px){.dr th,.dr td{padding:7px 8px}}
@@ -178,6 +182,23 @@ function offTables(){const O=D.offense||[];if(!O.length)return'';
 function olTable(w,gs){const rows=[];for(const g of gs)for(const t of [g.away,g.home]){const o=t&&(g.olrank||{})[t.abbr];if(o)rows.push({t,o})}
  if(!rows.length)return'';rows.sort((a,b)=>a.o.rank-b.o.rank);
  return`<section class="dr"><h2>Offensive line rankings <small>${esc(w.label)}: season to date going into the week</small></h2><div class="scroll"><table><thead><tr><th>Rank</th><th>Line</th><th>Sack rate</th><th>Yds/carry</th></tr></thead><tbody>${rows.map(x=>`<tr><td><span class="rk ${rkc(x.o.rank)}">#${x.o.rank}</span></td><td><b>${esc(x.t.short)}</b></td><td class="n">${x.o.sr.toFixed(1)}% <em>#${x.o.srk}</em></td><td class="n">${x.o.ypc.toFixed(2)} <em>#${x.o.yrk}</em></td></tr>`).join('')}</tbody></table></div></section>`}
+function startSit(w){const M=D.mine||{};if(w.key!==D.ssWeek)return'';
+ const teams={};for(const [ab,l] of Object.entries(M))for(const p of l)(teams[p.fteam]=teams[p.fteam]||[]).push({...p,ab});
+ const wg=D.games.filter(g=>g.week===w.key);const opp=ab=>{const g=wg.find(g=>g.home&&g.away&&(g.home.abbr===ab||g.away.abbr===ab));return g?{g,txt:(g.home.abbr===ab?'vs ':'@ ')+(g.home.abbr===ab?g.away.abbr:g.home.abbr)}:null};
+ const slots=[['QB',1],['RB',2],['WR',2],['TE',1],['FLEX',1],['K',1],['DEF',1]];
+ const out=Object.entries(teams).map(([name,ps])=>{
+  for(const p of ps){p.o=opp(p.ab);p.out=!p.o||p.slot==='IR'||p.inj==='OUT'||p.inj==='INJURY_RESERVE'||p.o.g.state==='post';p.score=p.proj!=null?p.proj:(p.ecr?50-p.ecr:0)}
+  const pool=ps.filter(p=>!p.out).sort((a,b)=>b.score-a.score),start=new Set();
+  for(const [pos,n] of slots){const c=pool.filter(p=>!start.has(p)&&(pos==='FLEX'?['RB','WR','TE'].includes(p.pos):p.pos===pos)).slice(0,n);c.forEach(p=>start.add(p))}
+  const order=['QB','RB','WR','TE','K','DEF'];
+  const rows=ps.slice().sort((a,b)=>order.indexOf(a.pos)-order.indexOf(b.pos)||b.score-a.score);
+  const swaps=rows.filter(p=>start.has(p)&&p.slot==='Bench').length;
+  return`<div><h3>${esc(name)}${swaps?` <small class="sw">${swaps} lineup change${swaps>1?'s':''} suggested</small>`:''}</h3><div class="scroll"><table><thead><tr><th>Call</th><th>Player</th><th>Game</th><th>Proj</th><th>Expert rank</th></tr></thead><tbody>${rows.map(p=>{
+   const st=start.has(p),cur=p.slot?p.slot:'Starter',chg=st?p.slot==='Bench':!p.slot;
+   const call=p.out?`<span class="cl x">${p.slot==='IR'?'IR':p.o?(p.o.g.state==='post'?'Played':'Out'):'Bye'}</span>`:`<span class="cl ${st?'s':'b'}">${st?'Start':'Sit'}</span>`;
+   const w=p.o&&p.o.g.wx,fl=p.o?flags(p.o.g).map(f=>f[1]).join(', '):'';
+   return`<tr class="${chg?'chg':''}"><td>${call}${chg?' <em>'+(st?'was bench':'bench him')+'</em>':''}</td><td><b>${esc(p.name)}</b> <em>${esc(p.pos||'')} · ${esc(p.ab)}${p.inj&&!['ACTIVE','NORMAL'].includes(p.inj)?' · '+esc(p.inj.toLowerCase().replace('_',' ')):''}</em></td><td>${p.o?esc(p.o.txt):'–'}${fl?` <em class="wf">${esc(fl)}</em>`:''}</td><td class="n">${p.proj!=null?p.proj.toFixed(1):'–'}${!p.out&&p.proj===0?' <em class="wf">risk</em>':''}</td><td class="n">${p.ecr?esc(p.pos)+Math.round(p.ecr):'–'}</td></tr>`}).join('')}</tbody></table></div></div>`}).join('');
+ return out?`<section class="dr ss"><h2>Start / sit: ${esc(w.label)} <small>ESPN projections (PPR) and the average of ESPN's experts' weekly position ranks. Lineup: QB, 2 RB, 2 WR, TE, flex, K, DEF</small></h2>${out}</section>`:''}
 function defTable(w,gs){const rows=[];for(const g of gs)for(const [t,o] of [[g.away,g.home],[g.home,g.away]]){if(!t||t.abbr==='TBD')continue;const r=(g.defrank||{})[t.abbr],d=(g.dst||{})[t.abbr];rows.push({t,o,r,d,g})}
  if(!rows.some(x=>x.r))return'';
  const played=rows.filter(x=>x.d).length;
@@ -231,7 +252,7 @@ function render(){const w=D.weeks.find(x=>x.key===wk)||D.weeks[0];
  if(filter==='out')gs=gs.filter(g=>V[g.venue]&&V[g.venue].roof!=='dome'&&V[g.venue].roof!=='canopy');
  if(filter==='alert')gs=gs.filter(g=>flags(g).length);
  const days=[];for(const g of gs){const d=fmtDay(new Date(g.date));let x=days.find(y=>y.d===d);if(!x)days.push(x={d,gs:[]});x.gs.push(g)}
- $('#list').innerHTML=(days.length?days.map(x=>`<h2>${esc(x.d)}</h2><div class="grid">${x.gs.map(card).join('')}</div>`).join(''):`<div class="empty">${filter==='alert'?'No weather alerts this week.':'No games to show.'}</div>`)+defTable(w,D.games.filter(g=>g.week===w.key))+olTable(w,D.games.filter(g=>g.week===w.key))+offTables();
+ $('#list').innerHTML=(days.length?days.map(x=>`<h2>${esc(x.d)}</h2><div class="grid">${x.gs.map(card).join('')}</div>`).join(''):`<div class="empty">${filter==='alert'?'No weather alerts this week.':'No games to show.'}</div>`)+startSit(w)+defTable(w,D.games.filter(g=>g.week===w.key))+olTable(w,D.games.filter(g=>g.week===w.key))+offTables();
  for(const b of document.querySelectorAll('#weeks button'))b.setAttribute('aria-current',b.dataset.k===w.key);
  for(const b of document.querySelectorAll('#filt button'))b.setAttribute('aria-pressed',b.dataset.f===filter);
  const cur=document.querySelector('#weeks [aria-current=true]');if(cur){const c=$('#weeks');c.scrollLeft=cur.offsetLeft-c.offsetLeft-(c.clientWidth-cur.offsetWidth)/2}}
