@@ -436,9 +436,12 @@ if True:
             tid[int(t['team']['id'])] = t['team']['abbreviation']
         for x in fp:
             pl = x['player']; pos = POS.get(pl.get('defaultPositionId'))
-            proj = next((st.get('appliedTotal') for st in pl.get('stats', []) if st.get('statSourceId') == 1 and st.get('statSplitTypeId') == 1
+            pst = next((st for st in pl.get('stats', []) if st.get('statSourceId') == 1 and st.get('statSplitTypeId') == 1
                          and st.get('scoringPeriodId') == spid and st.get('seasonId') == YEAR), None)
-            rk = [r['rank'] for r in (pl.get('rankings') or {}).get(str(spid), []) if r.get('rankType') == 'PPR' and r.get('rankSourceId') and r.get('rank')]
+            # half-PPR = ESPN's PPR projection minus half a point per projected reception (stat 53)
+            proj = None if pst is None else (pst.get('appliedTotal') or 0) - 0.5 * ((pst.get('stats') or {}).get('53') or 0)
+            # expert rank: average of ESPN experts' PPR and standard ranks, the closest proxy for half-PPR
+            rk = [r['rank'] for r in (pl.get('rankings') or {}).get(str(spid), []) if r.get('rankType') in ('PPR', 'STANDARD') and r.get('rankSourceId') and r.get('rank')]
             if pos and proj is not None and len(compare) < 600:
                 compare.append({'n': pl.get('fullName'), 'p': pos, 't': tid.get(pl.get('proTeamId'), ''), 'pr': round(proj, 1),
                                 'r': round(sum(rk) / len(rk), 1) if rk else None, 'i': pl.get('injuryStatus') if pl.get('injuryStatus') not in (None, 'ACTIVE', 'NORMAL') else None,

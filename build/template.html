@@ -106,6 +106,12 @@ footer a{color:inherit}
 .cp dl{margin:0;display:grid;gap:6px;font-size:14px}.cp dl div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px}.cp dt{color:var(--mute)}.cp dd{margin:0}
 .inj-t{color:#c81e1e}
 @media(max-width:600px){.cmp .pk,.cps{grid-template-columns:minmax(0,1fr)}}
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.jump button{font:600 14px Inter,sans-serif;color:#fff;background:rgba(255,255,255,.08);border:1.5px solid #fff;border-radius:18px;padding:0 14px;min-height:36px;cursor:pointer;
+ box-shadow:0 0 6px rgba(255,255,255,.9),0 0 14px rgba(255,255,255,.55),inset 0 0 6px rgba(255,255,255,.35);text-shadow:0 0 6px rgba(255,255,255,.6)}
+.jump button:hover{box-shadow:0 0 8px #fff,0 0 22px rgba(255,255,255,.8),inset 0 0 8px rgba(255,255,255,.5)}
+.jump button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+#ss-box,#rk-box{scroll-margin-top:80px}
 .dr td.n{font-variant-numeric:tabular-nums}
 .dr td,.dr th{white-space:nowrap}
 @media(max-width:600px){.dr th,.dr td{padding:7px 8px}}
@@ -117,7 +123,7 @@ footer a{color:inherit}
 .mine em{font-style:normal;color:var(--mute)}.mine span{margin-left:auto;font-size:12px;font-weight:600;color:var(--field)}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 </style></head><body>
-<header><div class="wrap top"><small id="kick">NFL season weather</small><h1 class="tick" id="h1" aria-live="off"><span class="sr" id="h1t">Game-day weather for every NFL game</span><span class="tk" id="tk" aria-hidden="true"></span></h1><p class="sub" id="sub"></p>
+<header><div class="wrap top"><small id="kick">NFL season weather</small><h1 class="tick" id="h1" aria-live="off"><span class="sr" id="h1t">Game-day weather for every NFL game</span><span class="tk" id="tk" aria-hidden="true"></span></h1><p class="sub" id="sub"></p><div class="jump"><button type="button" id="go-ss">Start / sit</button><button type="button" id="go-rk">Rankings</button></div>
 <div class="stats" id="stats"></div></div></header>
 <nav><div class="wrap weeks" id="weeks" aria-label="Choose week"></div></nav>
 <main class="wrap">
@@ -202,12 +208,12 @@ function cmpInfo(x){const wg=D.games.filter(g=>g.week===D.ssWeek&&g.home&&g.away
  return{opp:`${home?'vs':'@'} ${op.short}`,when:g.tbd?'TBD':new Date(g.date).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}),wx,alerts:flags(g).map(f=>f[1]),dr,ol,done:g.state!=='pre'}}
 function compareBox(w){const P=D.compare||[];if(w.key!==D.ssWeek||!P.length)return'';
  const M=Object.values(D.mine||{}).flat();
- if(!cmpSel[0]||!P.some(x=>plab(x)===cmpSel[0])){const mineP=P.filter(x=>M.some(m=>m.name===x.n&&['RB','WR','TE'].includes(x.p)));cmpSel=[mineP[0]?plab(mineP[0]):plab(P[0]),mineP[1]?plab(mineP[1]):plab(P[1])]}
+ if(!cmpSel[0]||!P.some(x=>plab(x)===cmpSel[0])){const mineP=P.filter(x=>x.pr>0&&M.some(m=>m.name===x.n&&['RB','WR','TE'].includes(x.p)));cmpSel=[mineP[0]?plab(mineP[0]):plab(P[0]),mineP[1]?plab(mineP[1]):plab(P[1])]}
  const pick=cmpSel.map(l=>P.find(x=>plab(x)===l));
  const col=(x,i)=>{if(!x)return`<div class="cp"><p class="none">Pick a player.</p></div>`;const c=cmpInfo(x);
   const row=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
   return`<div class="cp"><h3>${esc(x.n)}</h3><p class="none">${esc(x.p)} · ${esc(x.t)}${x.i?` · <b class="inj-t">${esc(x.i.toLowerCase().replace('_',' '))}</b>`:''}</p>
-  <div class="big"><b>${x.pr.toFixed(1)}</b><span>projected pts</span></div><dl>
+  <div class="big"><b>${x.pr.toFixed(1)}</b><span>projected half-PPR pts</span></div><dl>
   ${row('Expert rank',x.r?esc(x.p)+Math.round(x.r):'–')}${row('Matchup',esc(c.opp)+(c.when?` <em>${esc(c.when)}</em>`:''))}
   ${c.dr?row('Opp. defense',`<span class="rk sm ${rkc(c.dr.rank)}">DEF #${c.dr.rank}</span>`):''}${c.ol?row('Team O-line',`<span class="rk sm ${rkc(c.ol.rank)}">OL #${c.ol.rank}</span>`):''}
   ${c.wx?row('Weather',esc(c.wx)+(c.alerts&&c.alerts.length?` <em class="wf">${esc(c.alerts.join(', '))}</em>`:'')):''}${row('% started',x.s+'%')}</dl></div>`};
@@ -216,7 +222,7 @@ function compareBox(w){const P=D.compare||[];if(w.key!==D.ssWeek||!P.length)retu
   if(bad(a,ca)&&!bad(b,cb))verdict=`Start <b>${esc(b.n)}</b>: ${esc(a.n)} isn't playing.`;else if(bad(b,cb)&&!bad(a,ca))verdict=`Start <b>${esc(a.n)}</b>: ${esc(b.n)} isn't playing.`;
   else{const d=a.pr-b.pr,win=d>=0?a:b,lose=d>=0?b:a;
    verdict=Math.abs(d)<1?`Toss-up (${Math.abs(d).toFixed(1)} pts apart). Lean <b>${esc(win.n)}</b>${win.p===lose.p&&win.r&&lose.r?`, ranked ${esc(win.p)}${Math.round(win.r)} vs ${esc(lose.p)}${Math.round(lose.r)}`:''}.`:`Start <b>${esc(win.n)}</b>, projected ${Math.abs(d).toFixed(1)} pts more than ${esc(lose.n)}.`}}
- return`<section class="dr cmp"><h2>Start / sit comparison <small>${esc(w.label)} · ESPN weekly PPR projections and the average of ESPN's experts' position ranks</small></h2>
+ return`<section class="dr cmp" id="ss-box"><h2>Start / sit comparison <small>${esc(w.label)} · Half-PPR projections (ESPN's projection, 0.5 pts per catch) and the average of ESPN's experts' PPR and standard position ranks</small></h2>
  <datalist id="plist">${P.map(x=>`<option value="${esc(plab(x))}">`).join('')}</datalist>
  <div class="pk">${[0,1].map(i=>`<label>Player ${i?'B':'A'}<input list="plist" data-i="${i}" value="${esc(cmpSel[i]||'')}" placeholder="Type a name" autocomplete="off"></label>`).join('')}</div>
  ${verdict?`<p class="vd">${verdict}</p>`:''}<div class="cps">${col(a,0)}${col(b,1)}</div></section>`}
@@ -224,7 +230,7 @@ function defTable(w,gs){const rows=[];for(const g of gs)for(const [t,o] of [[g.a
  if(!rows.some(x=>x.r))return'';
  const played=rows.filter(x=>x.d).length;
  rows.sort((a,b)=>(a.r?a.r.rank:99)-(b.r?b.r.rank:99));
- return`<section class="dr"><h2>Fantasy defense rankings <small>${esc(w.label)}: season rank going into the week${played?', with each defense\'s score this week':''}</small></h2><div class="scroll"><table><thead><tr><th>Rank</th><th>Defense</th><th>Opponent</th><th>Pts/game</th>${played?'<th>This week</th>':''}</tr></thead><tbody>${rows.map(x=>`<tr><td><span class="rk ${x.r?rkc(x.r.rank):''}">${x.r?'#'+x.r.rank:'–'}</span></td><td><b>${esc(x.t.short)}</b></td><td>${x.g.home===x.t?'vs':'@'} ${esc(x.o.short)}</td><td class="n">${x.r?x.r.avg.toFixed(1):'–'}</td>${played?`<td class="n">${x.d?`${x.d.pts} pts (#${x.d.wrank})`:'–'}</td>`:''}</tr>`).join('')}</tbody></table></div></section>`}
+ return`<section class="dr" id="rk-box"><h2>Fantasy defense rankings <small>${esc(w.label)}: season rank going into the week${played?', with each defense\'s score this week':''}</small></h2><div class="scroll"><table><thead><tr><th>Rank</th><th>Defense</th><th>Opponent</th><th>Pts/game</th>${played?'<th>This week</th>':''}</tr></thead><tbody>${rows.map(x=>`<tr><td><span class="rk ${x.r?rkc(x.r.rank):''}">${x.r?'#'+x.r.rank:'–'}</span></td><td><b>${esc(x.t.short)}</b></td><td>${x.g.home===x.t?'vs':'@'} ${esc(x.o.short)}</td><td class="n">${x.r?x.r.avg.toFixed(1):'–'}</td>${played?`<td class="n">${x.d?`${x.d.pts} pts (#${x.d.wrank})`:'–'}</td>`:''}</tr>`).join('')}</tbody></table></div></section>`}
 function injBlock(g){if(g.state==='post'||!g.home||g.home.abbr==='TBD')return'';
  if(!g.inj)return new Date(g.date)>now?`<div class="inj"><h3>Offensive injuries</h3><div class="none">Injury report posts closer to game week.</div></div>`:'';
  if(!g.inj.length)return`<div class="inj"><h3>Offensive injuries</h3><div class="none">No offensive players on the injury report.</div></div>`;
@@ -284,6 +290,8 @@ function fromHash(){const h=location.hash.slice(1);wk=D.weeks.some(w=>w.key===h)
 $('#weeks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wk=b.dataset.k;try{history.replaceState(null,'','#'+wk)}catch(x){location.hash=wk}render()});
 $('#filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;try{localStorage.setItem('nflwx-filter',filter)}catch(x){}render()});
 $('#list').addEventListener('change',e=>{const t=e.target;if(!t.matches('.cmp input'))return;if(!(D.compare||[]).some(x=>plab(x)===t.value))return;cmpSel[+t.dataset.i]=t.value;try{localStorage.setItem('nflwx-cmp',JSON.stringify(cmpSel))}catch(x){}const y=scrollY;render();scrollTo(0,y)});
+const jump=(id,needCur)=>{if(needCur&&!document.getElementById(id)&&D.ssWeek){wk=D.ssWeek;try{history.replaceState(null,'','#'+wk)}catch(x){}render()}const el=document.getElementById(id);el&&el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+$('#go-ss').addEventListener('click',()=>jump('ss-box',true));$('#go-rk').addEventListener('click',()=>jump('rk-box',true));
 addEventListener('hashchange',fromHash);fromHash();
 }
 </script></body></html>
