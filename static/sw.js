@@ -1,6 +1,6 @@
 // App shell cache. The page itself (which carries the hourly data) is always
 // fetched fresh from the network first; the cached copy is only used offline.
-const CACHE = 'gw-v1';
+const CACHE = 'gw-v2';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
