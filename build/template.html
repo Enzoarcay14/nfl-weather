@@ -298,7 +298,7 @@ function head(gs,w){const out=gs.filter(g=>V[g.venue]&&V[g.venue].roof==='open')
  const run=items.join('<i>|</i>');
  const tk=$('#tk');tk.innerHTML=`<span class="tr">${run}<i>|</i></span><span class="tr">${run}<i>|</i></span>`;
  $('#tkpill').textContent=w.label.replace('Week ','WK ').toUpperCase();
- requestAnimationFrame(()=>{const half=tk.scrollWidth/2;tk.style.setProperty('--dur',Math.max(20,half/95)+'s')});
+ requestAnimationFrame(()=>{const half=tk.scrollWidth/2,its=[...tk.querySelector('.tr').querySelectorAll('.it')].slice(1),avg=its.length?its.reduce((a,e)=>a+e.offsetWidth,0)/its.length+24:300;/* ~2 games per second */tk.style.setProperty('--dur',Math.max(6,half/(2*avg))+'s')});
  $('#kick').textContent=`${D.season} NFL season · game-day weather`;
  const s=new Date(w.start),e=new Date(new Date(w.end).getTime()-864e5);
  $('#sub').textContent=`${gs.length} games, ${s.toLocaleDateString(undefined,{month:'short',day:'numeric'})} to ${e.toLocaleDateString(undefined,{month:'short',day:'numeric'})}. ${past?'Final scores with the weather that was observed at each stadium.':fut&&gs.length?'Forecasts appear about 15 days before kickoff.':'Kickoff forecasts for every outdoor stadium; indoor games are marked.'}`;
