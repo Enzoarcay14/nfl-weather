@@ -199,7 +199,7 @@ function offTables(){const O=D.offense||[];if(!O.length)return'';
 function olTable(w,gs){const rows=[];for(const g of gs)for(const t of [g.away,g.home]){const o=t&&(g.olrank||{})[t.abbr];if(o)rows.push({t,o})}
  if(!rows.length)return'';rows.sort((a,b)=>a.o.rank-b.o.rank);
  return`<section class="dr"><h2>Offensive line rankings <small>${esc(w.label)}: season to date going into the week</small></h2><div class="scroll"><table><thead><tr><th>Rank</th><th>Line</th><th>Sack rate</th><th>Yds/carry</th></tr></thead><tbody>${rows.map(x=>`<tr><td><span class="rk ${rkc(x.o.rank)}">#${x.o.rank}</span></td><td><b>${esc(x.t.short)}</b></td><td class="n">${x.o.sr.toFixed(1)}% <em>#${x.o.srk}</em></td><td class="n">${x.o.ypc.toFixed(2)} <em>#${x.o.yrk}</em></td></tr>`).join('')}</tbody></table></div></section>`}
-let cmpSel=[null,null];try{cmpSel=JSON.parse(localStorage.getItem('nflwx-cmp'))||[null,null]}catch(e){}
+let cmpSel=[null,null];try{localStorage.removeItem('nflwx-cmp')}catch(e){}
 const plab=x=>`${x.n} (${x.p}, ${x.t})`;
 function cmpInfo(x){const wg=D.games.filter(g=>g.week===D.ssWeek&&g.home&&g.away),g=wg.find(g=>g.home.abbr===x.t||g.away.abbr===x.t);
  if(!g)return{opp:'No game (bye)',bye:true};const home=g.home.abbr===x.t,op=home?g.away:g.home,v=V[g.venue],w=g.wx;
@@ -208,7 +208,6 @@ function cmpInfo(x){const wg=D.games.filter(g=>g.week===D.ssWeek&&g.home&&g.away
  return{opp:`${home?'vs':'@'} ${op.short}`,when:g.tbd?'TBD':new Date(g.date).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}),wx,alerts:flags(g).map(f=>f[1]),dr,ol,done:g.state!=='pre'}}
 function compareBox(w){const P=D.compare||[];if(w.key!==D.ssWeek||!P.length)return'';
  const M=Object.values(D.mine||{}).flat();
- if(!cmpSel[0]||!P.some(x=>plab(x)===cmpSel[0])){const mineP=P.filter(x=>x.pr>0&&M.some(m=>m.name===x.n&&['RB','WR','TE'].includes(x.p)));cmpSel=[mineP[0]?plab(mineP[0]):plab(P[0]),mineP[1]?plab(mineP[1]):plab(P[1])]}
  const pick=cmpSel.map(l=>P.find(x=>plab(x)===l));
  const col=(x,i)=>{if(!x)return`<div class="cp"><p class="none">Pick a player.</p></div>`;const c=cmpInfo(x);
   const row=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
@@ -224,8 +223,8 @@ function compareBox(w){const P=D.compare||[];if(w.key!==D.ssWeek||!P.length)retu
    verdict=Math.abs(d)<1?`Toss-up (${Math.abs(d).toFixed(1)} pts apart). Lean <b>${esc(win.n)}</b>${win.p===lose.p&&win.r&&lose.r?`, ranked ${esc(win.p)}${Math.round(win.r)} vs ${esc(lose.p)}${Math.round(lose.r)}`:''}.`:`Start <b>${esc(win.n)}</b>, projected ${Math.abs(d).toFixed(1)} pts more than ${esc(lose.n)}.`}}
  return`<section class="dr cmp" id="ss-box"><h2>Start / sit comparison <small>${esc(w.label)} · Half-PPR projections (ESPN's projection, 0.5 pts per catch) and the average of ESPN's experts' PPR and standard position ranks</small></h2>
  <datalist id="plist">${P.map(x=>`<option value="${esc(plab(x))}">`).join('')}</datalist>
- <div class="pk">${[0,1].map(i=>`<label>Player ${i?'B':'A'}<input list="plist" data-i="${i}" value="${esc(cmpSel[i]||'')}" placeholder="Type a name" autocomplete="off"></label>`).join('')}</div>
- ${verdict?`<p class="vd">${verdict}</p>`:''}<div class="cps">${col(a,0)}${col(b,1)}</div></section>`}
+ <div class="pk">${[0,1].map(i=>`<label>Player ${i?'B':'A'}<input list="plist" data-i="${i}" value="${esc(cmpSel[i]||'')}" placeholder="Type a player name" autocomplete="off" name="cmp-player-${i}-nofill"></label>`).join('')}</div>
+ ${verdict?`<p class="vd">${verdict}</p>`:`<p class="none">Pick two players to compare.</p>`}<div class="cps">${col(a,0)}${col(b,1)}</div></section>`}
 function defTable(w,gs){const rows=[];for(const g of gs)for(const [t,o] of [[g.away,g.home],[g.home,g.away]]){if(!t||t.abbr==='TBD')continue;const r=(g.defrank||{})[t.abbr],d=(g.dst||{})[t.abbr];rows.push({t,o,r,d,g})}
  if(!rows.some(x=>x.r))return'';
  const played=rows.filter(x=>x.d).length;
@@ -289,7 +288,7 @@ const upd=new Date(D.updated);$('#upd').textContent=`Updated ${upd.toLocaleStrin
 function fromHash(){const h=location.hash.slice(1);wk=D.weeks.some(w=>w.key===h)?h:(D.weeks.find(w=>w.current)||D.weeks.find(w=>new Date(w.end)>now)||D.weeks[D.weeks.length-1]).key;render()}
 $('#weeks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wk=b.dataset.k;try{history.replaceState(null,'','#'+wk)}catch(x){location.hash=wk}render()});
 $('#filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;try{localStorage.setItem('nflwx-filter',filter)}catch(x){}render()});
-$('#list').addEventListener('change',e=>{const t=e.target;if(!t.matches('.cmp input'))return;if(!(D.compare||[]).some(x=>plab(x)===t.value))return;cmpSel[+t.dataset.i]=t.value;try{localStorage.setItem('nflwx-cmp',JSON.stringify(cmpSel))}catch(x){}const y=scrollY;render();scrollTo(0,y)});
+$('#list').addEventListener('change',e=>{const t=e.target;if(!t.matches('.cmp input'))return;if(!(D.compare||[]).some(x=>plab(x)===t.value))return;cmpSel[+t.dataset.i]=t.value;const y=scrollY;render();scrollTo(0,y)});
 const jump=(id,needCur)=>{if(needCur&&!document.getElementById(id)&&D.ssWeek){wk=D.ssWeek;try{history.replaceState(null,'','#'+wk)}catch(x){}render()}const el=document.getElementById(id);el&&el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 $('#go-ss').addEventListener('click',()=>jump('ss-box',true));$('#go-rk').addEventListener('click',()=>jump('rk-box',true));
 addEventListener('hashchange',fromHash);fromHash();
