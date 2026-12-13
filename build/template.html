@@ -95,6 +95,9 @@ footer a{color:inherit}
 .cl{display:inline-block;min-width:3.6em;text-align:center;font-weight:700;font-size:13px;padding:2px 8px;border-radius:9px;background:var(--chip)}
 .cl.s{background:#15803d;color:#fff}.cl.b{background:var(--chip)}.cl.x{background:transparent;color:var(--mute)}
 .ss tr.chg td{background:color-mix(in srgb,var(--acc) 10%,transparent)}.ss .wf{color:var(--acc)}
+.clr{display:flex;justify-content:flex-start;margin-bottom:8px}
+.clr button{font:600 14px Inter,sans-serif;min-height:36px;padding:0 16px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.clr button:hover{border-color:var(--ink)}.clr button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .cmp .pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:10px}
 .cmp label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
 .cmp input{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
@@ -223,7 +226,7 @@ function compareBox(w){const P=D.compare||[];if(w.key!==D.ssWeek||!P.length)retu
    verdict=Math.abs(d)<1?`Toss-up (${Math.abs(d).toFixed(1)} pts apart). Lean <b>${esc(win.n)}</b>${win.p===lose.p&&win.r&&lose.r?`, ranked ${esc(win.p)}${Math.round(win.r)} vs ${esc(lose.p)}${Math.round(lose.r)}`:''}.`:`Start <b>${esc(win.n)}</b>, projected ${Math.abs(d).toFixed(1)} pts more than ${esc(lose.n)}.`}}
  return`<section class="dr cmp" id="ss-box"><h2>Start / sit comparison <small>${esc(w.label)} · Half-PPR projections (ESPN's projection, 0.5 pts per catch) and the average of ESPN's experts' PPR and standard position ranks</small></h2>
  <datalist id="plist">${P.map(x=>`<option value="${esc(plab(x))}">`).join('')}</datalist>
- <div class="pk">${[0,1].map(i=>`<label>Player ${i?'B':'A'}<input list="plist" data-i="${i}" value="${esc(cmpSel[i]||'')}" placeholder="Type a player name" autocomplete="off" name="cmp-player-${i}-nofill"></label>`).join('')}</div>
+ <div class="clr"><button type="button" id="cmp-clear">Clear</button></div><div class="pk">${[0,1].map(i=>`<label>Player ${i?'B':'A'}<input list="plist" data-i="${i}" value="${esc(cmpSel[i]||'')}" placeholder="Type a player name" autocomplete="off" name="cmp-player-${i}-nofill"></label>`).join('')}</div>
  ${verdict?`<p class="vd">${verdict}</p>`:`<p class="none">Pick two players to compare.</p>`}<div class="cps">${col(a,0)}${col(b,1)}</div></section>`}
 function defTable(w,gs){const rows=[];for(const g of gs)for(const [t,o] of [[g.away,g.home],[g.home,g.away]]){if(!t||t.abbr==='TBD')continue;const r=(g.defrank||{})[t.abbr],d=(g.dst||{})[t.abbr];rows.push({t,o,r,d,g})}
  if(!rows.some(x=>x.r))return'';
@@ -291,6 +294,8 @@ $('#filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#list').addEventListener('change',e=>{const t=e.target;if(!t.matches('.cmp input'))return;if(!(D.compare||[]).some(x=>plab(x)===t.value))return;cmpSel[+t.dataset.i]=t.value;const y=scrollY;render();scrollTo(0,y)});
 const jump=(id,needCur)=>{if(needCur&&!document.getElementById(id)&&D.ssWeek){wk=D.ssWeek;try{history.replaceState(null,'','#'+wk)}catch(x){}render()}const el=document.getElementById(id);el&&el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 $('#go-ss').addEventListener('click',()=>jump('ss-box',true));$('#go-rk').addEventListener('click',()=>jump('rk-box',true));
+$('#list').addEventListener('click',e=>{if(e.target.id!=='cmp-clear')return;cmpSel=[null,null];const y=scrollY;render();scrollTo(0,y);const i=document.querySelector('.cmp input');i&&i.focus({preventScroll:true})});
+addEventListener('pageshow',e=>{cmpSel=[null,null];if(e.persisted)render();for(const i of document.querySelectorAll('.cmp input'))i.value=''});
 addEventListener('hashchange',fromHash);fromHash();
 }
 </script></body></html>
