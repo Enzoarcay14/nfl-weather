@@ -418,8 +418,9 @@ if any(r.get('players') for r in rosters):
                                             'slot': None if isinstance(pl, str) else pl.get('slot')})
     print('fantasy players matched', sum(len(v) for v in mine.values()), 'unmatched', unmatched, file=sys.stderr)
 
+compare = []
 # ---- % started (ESPN public fantasy data) for the owner's players, with change vs last week ----
-if mine:
+if True:
     try:
         flt = json.dumps({"players": {"filterActive": {"value": True}, "sortPercOwned": {"sortPriority": 1, "sortAsc": False}, "limit": 1500}})
         cur_key = next((w['key'] for w in weeks if w['current']), None)
@@ -429,6 +430,19 @@ if mine:
         with urllib.request.urlopen(rq, timeout=60) as r: fp = json.load(r).get('players', [])
         started = {' '.join(norm(x['player'].get('fullName'))): round(x['player'].get('ownership', {}).get('percentStarted') or 0, 1) for x in fp}
         info = {}
+        POS = {1: 'QB', 2: 'RB', 3: 'WR', 4: 'TE', 5: 'K', 16: 'DEF'}
+        tid = {}
+        for t in get('https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams')['sports'][0]['leagues'][0]['teams']:
+            tid[int(t['team']['id'])] = t['team']['abbreviation']
+        for x in fp:
+            pl = x['player']; pos = POS.get(pl.get('defaultPositionId'))
+            proj = next((st.get('appliedTotal') for st in pl.get('stats', []) if st.get('statSourceId') == 1 and st.get('statSplitTypeId') == 1
+                         and st.get('scoringPeriodId') == spid and st.get('seasonId') == YEAR), None)
+            rk = [r['rank'] for r in (pl.get('rankings') or {}).get(str(spid), []) if r.get('rankType') == 'PPR' and r.get('rankSourceId') and r.get('rank')]
+            if pos and proj is not None and len(compare) < 600:
+                compare.append({'n': pl.get('fullName'), 'p': pos, 't': tid.get(pl.get('proTeamId'), ''), 'pr': round(proj, 1),
+                                'r': round(sum(rk) / len(rk), 1) if rk else None, 'i': pl.get('injuryStatus') if pl.get('injuryStatus') not in (None, 'ACTIVE', 'NORMAL') else None,
+                                's': round((pl.get('ownership') or {}).get('percentStarted') or 0, 1)})
         for x in fp:
             pl = x['player']; k = ' '.join(norm(pl.get('fullName')))
             proj = next((st.get('appliedTotal') for st in pl.get('stats', []) if st.get('statSourceId') == 1 and st.get('statSplitTypeId') == 1
@@ -454,5 +468,5 @@ if mine:
         print('pct started failed', ex, file=sys.stderr)
 
 json.dump({'season': YEAR, 'updated': now.strftime('%Y-%m-%dT%H:%MZ'), 'injThrough': str(today + dt.timedelta(days=14)), 'forecastThrough': str(fc_end),
-           'weeks': weeks, 'venues': venues, 'offense': offense, 'mine': mine, 'ssWeek': next((w['key'] for w in weeks if w['current']), None), 'games': games}, open(OUT, 'w'), separators=(',', ':'))
+           'weeks': weeks, 'venues': venues, 'offense': offense, 'mine': mine, 'compare': compare, 'ssWeek': next((w['key'] for w in weeks if w['current']), None), 'games': games}, open(OUT, 'w'), separators=(',', ':'))
 print(f'{len(games)} games, {len(venues)} venues, {sum(1 for g in games if g["wx"])} with weather -> {OUT}', file=sys.stderr)
