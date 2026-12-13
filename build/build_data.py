@@ -234,7 +234,7 @@ def tot(cat, key):
     try: return float(cat['totals'][cat['keys'].index(key)])
     except Exception: return 0.0
 def dst_for(g):
-    f = os.path.join(CACHE, f"box2-{g['id']}.json")
+    f = os.path.join(CACHE, f"box3-{g['id']}.json")
     if os.path.exists(f): return json.load(open(f))
     sm = get(f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={g['id']}")
     bx = sm.get('boxscore') or {}
@@ -248,7 +248,10 @@ def dst_for(g):
     for tm in bx.get('teams', []):
         st = {x['name']: x.get('displayValue') for x in tm.get('statistics', [])}
         num = lambda k: float(str(st.get(k) or 0).replace(',', '') or 0)
-        offy[tm['team']['abbreviation']] = {'tot': num('totalYards'), 'rush': num('rushingYards'), 'pass': num('netPassingYards')}
+        sk = str(st.get('sacksYardsLost') or '0-0').split('-')[0]
+        att = str(st.get('completionAttempts') or '0/0').replace('-', '/').split('/')[-1]
+        offy[tm['team']['abbreviation']] = {'tot': num('totalYards'), 'rush': num('rushingYards'), 'pass': num('netPassingYards'),
+            'sk': float(sk or 0), 'pa': float(att or 0), 'ra': num('rushingAttempts')}
     sf = {}
     for sp in sm.get('scoringPlays', []):
         if (sp.get('type') or {}).get('abbreviation') == 'SF': ab = (sp.get('team') or {}).get('abbreviation'); sf[ab] = sf.get(ab, 0) + 1
@@ -291,6 +294,27 @@ for wkey in order:
             if (n := sum(1 for k, _ in lst if order.index(k) < idx))}
     rk = rank(avgs)
     seasonrank[wkey] = {t: {'avg': round(avgs[t], 1), 'rank': rk[t]} for t in avgs}
+# offensive line: season-to-date entering each week. Rank = average of sack-rate rank (sacks / (pass att + sacks), lower better)
+# and rushing yards-per-carry rank (higher better).
+olraw = {}  # team -> list of (week, sk, pa, ra, ry)
+for g in games:
+    for ab, st in (g.get('dst') or {}).items():
+        o = st.get('off')
+        if o and 'sk' in o: olraw.setdefault(ab, []).append((g['week'], o['sk'], o['pa'], o['ra'], o['rush']))
+olrank = {}
+for wkey in order:
+    idx = order.index(wkey); agg = {}
+    for t, lst in olraw.items():
+        rows = [r for r in lst if order.index(r[0]) < idx]
+        sk, pa, ra, ry = (sum(r[i] for r in rows) for i in (1, 2, 3, 4))
+        if rows and pa + sk and ra: agg[t] = {'sr': sk / (pa + sk), 'ypc': ry / ra}
+    if not agg: continue
+    r1 = rank({t: -a['sr'] for t, a in agg.items()}); r2 = rank({t: a['ypc'] for t, a in agg.items()})
+    comb = rank({t: -(r1[t] + r2[t]) for t in agg})
+    olrank[wkey] = {t: {'rank': comb[t], 'sr': round(100 * agg[t]['sr'], 1), 'ypc': round(agg[t]['ypc'], 2), 'srk': r1[t], 'yrk': r2[t]} for t in agg}
+for g in games:
+    o = olrank.get(g['week'], {})
+    g['olrank'] = {x['abbr']: o.get(x['abbr']) for x in (g['home'], g['away']) if x}
 for g in games:
     sr = seasonrank.get(g['week'], {})
     g['defrank'] = {s['abbr']: sr.get(s['abbr']) for s in (g['home'], g['away']) if s}
