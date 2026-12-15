@@ -317,9 +317,12 @@ function render(){const w=D.weeks.find(x=>x.key===wk)||D.weeks[0];
  for(const b of document.querySelectorAll('#filt button'))b.setAttribute('aria-pressed',b.dataset.f===filter);
  const cur=document.querySelector('#weeks [aria-current=true]');if(cur){const c=$('#weeks');c.scrollLeft=cur.offsetLeft-c.offsetLeft-(c.clientWidth-cur.offsetWidth)/2}}
 const short=w=>w.key[0]==='w'?w.label.replace('Week ','Wk '):({'Wild Card':'Wild Card','Divisional Round':'Divisional','Conference Championships':'Conf. title','Super Bowl':'Super Bowl'})[w.label]||w.label;
-$('#weeks').innerHTML=D.weeks.map(w=>`<button data-k="${esc(w.key)}" class="${w.current?'now':''}" aria-current="false">${esc(short(w))}</button>`).join('');
+/* The current week rolls over once that week's last game (normally Monday night) is over: last kickoff + 8h, i.e. early Tuesday morning. */
+const lastKick={};for(const g of D.games){const t=Date.parse(g.date);if(!isNaN(t)&&(!lastKick[g.week]||t>lastKick[g.week]))lastKick[g.week]=t}
+const nowKey=(D.weeks.find(w=>(lastKick[w.key]?lastKick[w.key]+8*3600e3:Date.parse(w.end))>Date.now())||D.weeks[D.weeks.length-1]).key;
+$('#weeks').innerHTML=D.weeks.map(w=>`<button data-k="${esc(w.key)}" class="${w.key===nowKey?'now':''}" aria-current="false">${esc(short(w))}</button>`).join('');
 const upd=new Date(D.updated);$('#upd').textContent=`Updated ${upd.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · times in ${tz}`;
-function fromHash(){const h=location.hash.slice(1);wk=D.weeks.some(w=>w.key===h)?h:(D.weeks.find(w=>w.current)||D.weeks.find(w=>new Date(w.end)>now)||D.weeks[D.weeks.length-1]).key;render()}
+function fromHash(){const h=location.hash.slice(1);wk=D.weeks.some(w=>w.key===h)?h:nowKey;render()}
 $('#weeks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wk=b.dataset.k;try{history.replaceState(null,'','#'+wk)}catch(x){location.hash=wk}render()});
 $('#filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;try{localStorage.setItem('nflwx-filter',filter)}catch(x){}render()});
 $('#list').addEventListener('change',e=>{const t=e.target;if(!t.matches('.cmp input'))return;if(!(D.compare||[]).some(x=>plab(x)===t.value))return;cmpSel[+t.dataset.i]=t.value;const y=scrollY;render();scrollTo(0,y)});
@@ -338,7 +341,7 @@ addEventListener('hashchange',fromHash);fromHash();
   }
   const loaded=Date.now();
   document.addEventListener('visibilitychange',()=>{
-    if(document.visibilityState==='visible' && Date.now()-loaded>20*60*1000 && navigator.onLine!==false) location.reload();
+    if(document.visibilityState==='visible' && Date.now()-loaded>20*60*1000 && navigator.onLine!==false){try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}location.reload()}
   });
 })();
 </script></body></html>
