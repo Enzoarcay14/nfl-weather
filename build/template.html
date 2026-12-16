@@ -2,28 +2,37 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>NFL game weather</title>
-<meta name="theme-color" content="#15593a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Game Weather"><meta name="application-name" content="Game Weather"><meta name="format-detection" content="telephone=no"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1320x2868.png"><link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1206x2622.png"><link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1290x2796.png"><link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1179x2556.png"><link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1284x2778.png"><link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1170x2532.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1125x2436.png"><link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1242x2688.png"><link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/launch-828x1792.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/launch-750x1334.png">
+<meta name="theme-color" content="#0a110d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Game Weather"><meta name="application-name" content="Game Weather"><meta name="format-detection" content="telephone=no"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1320x2868.png"><link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1206x2622.png"><link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1290x2796.png"><link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1179x2556.png"><link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1284x2778.png"><link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1170x2532.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1125x2436.png"><link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1242x2688.png"><link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/launch-828x1792.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/launch-750x1334.png">
 <meta name="claude:search" content="A week-by-week board of every NFL game in the season with the weather at kickoff: temperature, wind, rain or snow chance, and whether the stadium is a dome. Pick a week to see forecasts for upcoming games and observed conditions with final scores for past ones. Works like a game-day weather report or fantasy football weather tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6f3,#0d1310);--card:light-dark(#fff,#161f1a);--ink:light-dark(#111814,#ecf1ed);--mute:light-dark(#5a665f,#9aa8a0);--line:light-dark(#dde3de,#26322b);--field:#15593a;--field2:#0f4229;--acc:#ff5a1f;--cold:light-dark(#1f63d1,#6aa3ff);--warm:light-dark(#c2410c,#ff8a57);--chip:light-dark(#eef2ef,#1e2923)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root{color-scheme:dark;--bg:#0a110d;--bg2:#0e1712;--card:#131c17;--card2:#182219;--ink:#eef4ef;--mute:#93a399;--faint:#5f6f66;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.11);
+ --g:#3fcf74;--g-ink:#5fe08f;--teal:#3aa79c;--grad:linear-gradient(140deg,#4fd07c 0%,#3db98a 48%,#3aa0a0 100%);--acc:#ff8a3d;--cold:#7ab4ff;--warm:#ff7b6b;--chip:rgba(255,255,255,.06);
+ --red:#ff6b62;--ok:#5fe08f;--gold:#f5c518;--disp:Montserrat,"SF Pro Display",system-ui,sans-serif;--r:22px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.num{font-family:Oswald,Impact,"Arial Narrow",sans-serif;font-weight:700;letter-spacing:.01em}
-header{background:var(--field);color:#fff;background-image:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(255,255,255,.13) calc(10% - 2px) 10%)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
-.top{padding-top:26px;padding-bottom:18px}
-.top small{display:block;font-weight:600;opacity:.85}
-h1{font-size:clamp(30px,5vw,50px);line-height:1.05;margin:6px 0 8px}
-h1.tick{display:flex;align-items:stretch;background:#0a0a0a;color:#fff;margin:10px 0 12px;border-radius:0;white-space:nowrap;overflow:hidden;box-shadow:0 0 0 100vmax #0a0a0a;clip-path:inset(0 -100vmax)}
-.lab{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 0;border-right:1px solid #3a3a3a;flex:none;font:800 clamp(13px,1.6vw,18px)/1 Inter,sans-serif;letter-spacing:.06em}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;background-color:var(--bg);
+ background-image:radial-gradient(120% 60% at 50% -10%,rgba(63,207,116,.16),transparent 60%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260' fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(-32 44 46)'%3E%3Cellipse cx='44' cy='46' rx='24' ry='14'/%3E%3Cpath d='M30 46h28M36 42v8M42 42v8M48 42v8M54 42v8M22 40c4 4 4 8 0 12M66 40c-4 4-4 8 0 12'/%3E%3C/g%3E%3Cpath d='M190 104V84M168 84h44M168 84V44M212 84V44'/%3E%3Cpath d='M44 150l16 16M60 150l-16 16'/%3E%3Ccircle cx='104' cy='184' r='9'/%3E%3Cpath d='M113 178c16-18 34-20 48-12M155 160l6 6-8 3'/%3E%3Ccircle cx='210' cy='188' r='11'/%3E%3Cpath d='M199 182h-16v12h16M221 188h14'/%3E%3Cpath d='M120 96h16M120 104h16M120 112h16M120 120h16'/%3E%3Cpath d='M234 30v12M228 36h12M20 236v10M15 241h10'/%3E%3Cpath d='M150 226h22l-3 14h-16zM161 240v8M154 248h14M150 230c-6 0-6 8 0 8M172 230c6 0 6 8 0 8'/%3E%3Ccircle cx='34' cy='112' r='3'/%3E%3Ccircle cx='246' cy='128' r='3'/%3E%3C/svg%3E");background-size:100% 900px,260px 260px;background-repeat:no-repeat,repeat;background-attachment:scroll,fixed}
+h1,h2,h3,.num{font-family:var(--disp);font-weight:800;letter-spacing:-.01em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* brand row */
+.top{padding-top:18px;padding-bottom:4px;display:grid;gap:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:44px;height:44px;border-radius:13px;box-shadow:0 4px 14px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08)}
+.brand div{display:grid;line-height:1.15}
+.brand b{font:800 21px/1.1 var(--disp);letter-spacing:-.01em}
+.brand small{color:var(--mute);font-size:12.5px;font-weight:500}
+.wkpill{margin-left:auto;flex:none;font:700 14px var(--disp);padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--ink)}
+
+/* ticker: black bar, red live dot, WEATHER label, yellow week pill */
+h1.tick{display:flex;align-items:stretch;background:#050505;color:#fff;margin:0;border-radius:16px;white-space:nowrap;overflow:hidden;padding:0 0 0 14px;border:1px solid rgba(255,255,255,.06);font:700 clamp(30px,5vw,50px)/1.05 var(--disp)}
+.lab{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 0;border-right:1px solid #2e2e2e;flex:none;font:800 clamp(13px,1.6vw,18px)/1 Inter,sans-serif;letter-spacing:.06em}
 .lab .dot{width:10px;height:10px;border-radius:50%;background:#e5322d;box-shadow:0 0 6px #e5322d;animation:blink 1.6s ease-in-out infinite}
-.lab .pill{background:#f5c518;color:#111;border-radius:8px;padding:5px 8px;font-size:.8em;letter-spacing:.04em}
+.lab .pill{background:var(--gold);color:#111;border-radius:8px;padding:5px 8px;font-size:.8em;letter-spacing:.04em}
 @keyframes blink{50%{opacity:.35}}
 .vp{flex:1;overflow:hidden;display:flex;align-items:center;padding:4px 0;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .tk{display:inline-flex;animation:tick var(--dur,60s) linear infinite;will-change:transform}
 .tk:hover{animation-play-state:paused}
 .tr{display:inline-flex;align-items:baseline;flex:none}
@@ -33,137 +42,193 @@ h1.tick{display:flex;align-items:stretch;background:#0a0a0a;color:#fff;margin:10
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.tk{animation:none}.tr+.tr{display:none}.lab .dot{animation:none}}
 
-.sub{opacity:.9;margin:0;max-width:70ch}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.18);border-top:1px solid rgba(255,255,255,.18);margin-top:20px}
-.stats>div{background:var(--field2);padding:12px 14px}
-.stats b{display:block;font:700 30px/1.1 Oswald,sans-serif}
-.stats span{font-size:13px;opacity:.85}
-.stats .in{font:700 20px/1.2 Oswald,sans-serif;margin:10px 0 0}
-.wl{list-style:none;margin:6px 0 0;padding:0;font-size:14px;font-weight:600;display:grid;gap:2px}
-@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
-.weeks{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}
-.weeks button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
-.weeks button[aria-current=true]{background:var(--field);border-color:var(--field);color:#fff}
-.weeks button.now:not([aria-current=true]){border-color:var(--acc)}
-button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.bar{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;padding:16px 0 4px}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{min-height:44px;padding:0 14px;border:0;background:var(--card);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.note{color:var(--mute);font-size:14px;margin:0}
-h2{font-size:22px;margin:22px 0 10px;text-transform:none}
+/* hero */
+.dash{display:grid;gap:12px}
+@media(min-width:900px){.dash{grid-template-columns:1.15fr 1fr;align-items:stretch}.dash .tiles{grid-column:1}.dash .glance{grid-column:2;grid-row:1/span 2}}
+.hero{position:relative;overflow:hidden;border-radius:28px;background:var(--grad);color:#fff;padding:24px 18px 18px;text-align:center;box-shadow:0 20px 50px -20px rgba(63,207,116,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1.5px),#fff calc(10% - 1.5px) 10%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.hero>*{position:relative}
+.hk{margin:0;font:700 15px var(--disp);opacity:.95}
+.hn{font:800 clamp(64px,18vw,96px)/1 var(--disp);letter-spacing:-.03em;margin:6px 0 0;text-shadow:0 4px 18px rgba(0,0,0,.12)}
+.hl{margin:2px 0 14px;font-weight:600;opacity:.95}
+.hs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:rgba(8,40,28,.22);border-radius:18px;padding:12px 4px}
+.hs div{display:grid;gap:2px;padding:0 4px}.hs div+div{border-left:1px solid rgba(255,255,255,.16)}
+.hs span{font-size:12px;font-weight:600;opacity:.9;line-height:1.25}
+.hs b{font:800 clamp(20px,5.5vw,26px)/1.1 var(--disp)}
+.sub{margin:14px auto 0;font-size:13.5px;font-weight:600;opacity:.95;max-width:46ch}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:flex;align-items:center;gap:12px;text-align:start;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.035);border:1px solid var(--line2);color:var(--ink);cursor:pointer;font:inherit}
+.tile i{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--g)}
+.tile i.alt{background:rgba(255,255,255,.07)}
+.tile svg{width:22px;height:22px}
+.tile b{display:block;font:700 15px/1.2 var(--disp)}.tile small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.tile:hover{border-color:rgba(95,224,143,.4)}
+
+/* week at a glance (donut) */
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r)}
+.glance{padding:18px}
+.glance h2{margin:0 0 12px;font-size:18px}
+.gl{display:grid;grid-template-columns:128px minmax(0,1fr);gap:18px;align-items:center}
+.donut{position:relative;width:128px;height:128px}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut circle{transition:opacity .15s}
+.donut .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
+.donut .ctr b{font:800 30px var(--disp)}.donut .ctr span{font-size:11.5px;color:var(--mute);margin-top:3px}
+.lg{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.lg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:600;border-radius:8px;cursor:default}
+.lg i{width:12px;height:12px;border-radius:4px}
+.lg b{font:700 15px var(--disp);font-variant-numeric:tabular-nums}
+.glance.hl-on circle:not(.on){opacity:.25}.glance.hl-on .lg li:not(.on){opacity:.45}
+.gx{display:grid;gap:10px;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.gx p{margin:0 0 5px;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line);white-space:nowrap}
+.glance .none{margin-top:10px}
+
+/* week picker */
+nav{position:sticky;top:0;z-index:15;background:rgba(10,17,13,.78);-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px);border-bottom:1px solid var(--line);margin-top:16px}
+.weeks{display:flex;gap:6px;overflow-x:auto;padding:10px 16px}
+.weeks button{flex:none;min-height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mute);font:700 14px var(--disp);cursor:pointer}
+.weeks button[aria-current=true]{background:var(--g);border-color:var(--g);color:#062a14;box-shadow:0 6px 18px -6px rgba(63,207,116,.7)}
+.weeks button.now:not([aria-current=true]){border-color:rgba(95,224,143,.55);color:var(--g-ink)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--g-ink);outline-offset:2px}
+
+/* filter pills */
+.bar{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;padding:18px 0 2px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.seg button{min-height:40px;padding:0 15px;border:0;border-radius:999px;background:transparent;color:var(--mute);font:700 14px var(--disp);cursor:pointer}
+.seg button[aria-pressed=true]{background:#eef4ef;color:#0a110d}
+.note{color:var(--mute);font-size:13px;margin:0}
+
+/* day sections + game cards */
+#list>h2{font-size:21px;margin:26px 4px 12px;display:flex;align-items:center;gap:10px}
+#list>h2::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--grad)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
-.g{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px;align-content:start}
-.g.alert{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-.mu{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
-.tm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-weight:600}
-.tm i{width:10px;height:22px;border-radius:3px;flex:none}
-.tm em{font-style:normal;color:var(--mute);font-weight:400;font-size:13px}
-.sc{font:700 22px Oswald,sans-serif;text-align:end}
-.sc.l{opacity:.45}
-.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 10px}
-.wx{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
-.wx svg{width:52px;height:52px}
-.t{font:700 30px/1 Oswald,sans-serif}
+.g{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px;align-content:start}
+.g.alert{border-color:rgba(255,138,61,.45);box-shadow:0 14px 34px -18px rgba(255,120,40,.5)}
+.mu{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+.tm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font:700 16px var(--disp)}
+.tm i{width:6px;height:22px;border-radius:3px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.tm em{font:500 13px Inter,sans-serif;font-style:normal;color:var(--mute)}
+.sc{font:800 24px var(--disp);text-align:end;font-variant-numeric:tabular-nums}
+.sc.l{opacity:.4}
+.meta{font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 6px}
+.meta span{padding:2px 9px;border-radius:999px;background:var(--chip)}
+.meta span:first-child{background:rgba(95,224,143,.12);color:var(--g-ink);font-weight:600}
+.wx{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:12px}
+.wx svg{width:48px;height:48px;color:var(--mute)}
+.t{font:800 28px/1 var(--disp)}
 .t small{font:500 14px Inter,sans-serif;color:var(--mute);margin-left:6px}
-.dl{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;margin-top:4px}
-.dl b{font-weight:600}
+.dl{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13.5px;margin-top:6px;color:var(--mute)}
+.dl b{font-weight:600;color:var(--ink)}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:12px;background:var(--chip)}
-.tag.a{background:var(--acc);color:#fff}.tag.c{background:var(--cold);color:#fff}.tag.h{background:var(--warm);color:#fff}
-.src{font-size:12px;color:var(--mute)}
-.none{color:var(--mute);font-size:14px}
+.tag{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--chip)}
+.tag.a{background:rgba(255,138,61,.16);color:#ffab73}.tag.c{background:rgba(122,180,255,.15);color:#9cc6ff}.tag.h{background:rgba(255,107,98,.16);color:#ff958e}
+.src{font-size:12px;color:var(--faint)}
+.none{color:var(--mute);font-size:13.5px}
 .cold{color:var(--cold)}.hot{color:var(--warm)}
-footer{color:var(--mute);font-size:13px;padding:30px 0 40px}
-footer a{color:inherit}
-.inj{border-top:1px solid var(--line);padding-top:10px;font-size:14px}
-.inj h3{font:600 13px Inter,sans-serif;color:var(--mute);margin:0 0 6px}
-.inj ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.inj,.def,.mine{border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.inj h3,.def h3,.mine h3{font:700 11.5px Inter,sans-serif;color:var(--mute);margin:0 0 8px;text-transform:uppercase;letter-spacing:.07em}
+.inj ul,.mine ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
 .inj li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline}
 .inj li .st{justify-self:start}
-.inj .st{font-size:12px;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--chip);flex:none}
-.inj .st.o{background:#c81e1e;color:#fff}.inj .st.d{background:var(--acc);color:#fff}.inj .st.q{background:#f2c230;color:#1b1b1b}
-.inj em{font-style:normal;color:var(--mute)}
-.inj .tmh{font-weight:700;font-size:12px;color:var(--mute);margin-top:4px}
-.def{border-top:1px solid var(--line);padding-top:10px;font-size:14px;display:grid;gap:4px}
-.def h3,.dr h2 small{font:600 13px Inter,sans-serif;color:var(--mute);margin:0 0 2px}
+.inj .st{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--chip);flex:none}
+.inj .st.o{background:rgba(255,107,98,.18);color:#ff8a82}.inj .st.d{background:rgba(255,138,61,.18);color:#ffab73}.inj .st.q{background:rgba(245,197,24,.16);color:#f5d25a}
+.inj em,.def em,.mine em{font-style:normal;color:var(--mute)}
+.inj .tmh{font-weight:700;font-size:12px;color:var(--ink);margin:6px 0 4px}
+.def{display:grid;gap:5px}
 .def div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline}
-.rk{font:700 15px Oswald,sans-serif;min-width:2.6em;padding:0 6px;border-radius:6px;text-align:center;background:var(--chip)}
-.rk.sm{font-size:12px;min-width:0;padding:1px 6px;font-family:Inter,sans-serif}
-.rk.t{background:#15803d;color:#fff}.rk.b{background:#b91c1c;color:#fff}
-.def em{font-style:normal;color:var(--mute)}
-.dr{margin:34px 0 0}
-.dr table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
-.dr th,.dr td{padding:8px 12px;text-align:start;border-bottom:1px solid var(--line)}
-.dr th{font-size:13px;color:var(--mute);font-weight:600}
-.ot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
-.ot h3{font-size:20px;margin:0}.ot .note{margin:0 0 8px}.dr em{font-style:normal;color:var(--mute);font-size:13px}
-.ss h3{font-size:20px;margin:16px 0 8px}.ss h3 small{font:600 13px Inter,sans-serif;color:var(--acc);margin-left:6px}
-.cl{display:inline-block;min-width:3.6em;text-align:center;font-weight:700;font-size:13px;padding:2px 8px;border-radius:9px;background:var(--chip)}
-.cl.s{background:#15803d;color:#fff}.cl.b{background:var(--chip)}.cl.x{background:transparent;color:var(--mute)}
-.ss tr.chg td{background:color-mix(in srgb,var(--acc) 10%,transparent)}.ss .wf{color:var(--acc)}
-.clr{display:flex;justify-content:flex-start;margin-bottom:8px}
-.clr button{font:600 14px Inter,sans-serif;min-height:36px;padding:0 16px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.clr button:hover{border-color:var(--ink)}.clr button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.cmp .pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:10px}
-.cmp label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
-.cmp input{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-.cmp input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
-.vd{background:var(--field);color:#fff;border-radius:12px;padding:12px 16px;margin:0 0 12px;font-size:17px}
-.cps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.cp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.cp h3{font-size:22px;margin:0}.cp .big{margin:10px 0}.cp .big b{font:700 40px/1 Oswald,sans-serif}.cp .big span{color:var(--mute);margin-left:6px;font-size:14px}
-.cp dl{margin:0;display:grid;gap:6px;font-size:14px}.cp dl div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px}.cp dt{color:var(--mute)}.cp dd{margin:0}
-.inj-t{color:#c81e1e}
-@media(max-width:600px){.cmp .pk,.cps{grid-template-columns:minmax(0,1fr)}}
-.jump{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0 0;padding:4px}
-.jump button{font:600 14px Inter,sans-serif;color:#fff;background:var(--field);border:1.5px solid #fff;border-radius:18px;padding:0 14px;min-height:36px;cursor:pointer;
- box-shadow:0 0 6px rgba(255,255,255,.9),0 0 14px rgba(255,255,255,.55),inset 0 0 6px rgba(255,255,255,.35);text-shadow:0 0 6px rgba(255,255,255,.6)}
-.jump button:hover{box-shadow:0 0 8px #fff,0 0 22px rgba(255,255,255,.8),inset 0 0 8px rgba(255,255,255,.5)}
-.jump button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-#ss-box,#rk-box{scroll-margin-top:80px}
+.rk{display:inline-block;font:700 13px var(--disp);min-width:2.8em;padding:2px 7px;border-radius:8px;text-align:center;background:var(--chip);color:var(--ink)}
+.rk.sm{font:700 11.5px Inter,sans-serif;min-width:0;padding:2px 8px;border-radius:999px;letter-spacing:.02em}
+.rk.t{background:rgba(63,207,116,.16);color:var(--ok)}.rk.b{background:rgba(255,107,98,.16);color:var(--red)}
+.mine li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:8px 10px;border-radius:12px;background:rgba(63,207,116,.07);border:1px solid rgba(63,207,116,.14)}
+.mine .ps{font-style:normal;font-size:12.5px;color:var(--mute)}.mine .ps b.up{color:var(--ok)}.mine .ps b.dn{color:var(--red)}
+.mine span{margin-left:auto;font-size:12px;font-weight:700;color:var(--g-ink)}
+.empty{padding:36px;text-align:center;color:var(--mute)}
+
+/* sections + tables */
+.dr{margin:40px 0 0}
+.dr>h2{font-size:24px;margin:0 4px 14px;line-height:1.15}
+.dr h2 small{display:block;font:500 13px/1.4 Inter,sans-serif;color:var(--mute);margin-top:6px;letter-spacing:0}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(180deg,var(--card2),var(--card))}
+.dr table{width:100%;border-collapse:collapse;font-size:14.5px}
+.dr th,.dr td{padding:10px 14px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+.dr tr:last-child td{border-bottom:0}
+.dr th{font-size:11.5px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.07em;background:rgba(255,255,255,.02)}
+.dr tbody tr:hover td{background:rgba(255,255,255,.025)}
 .dr td.n{font-variant-numeric:tabular-nums}
-.dr td,.dr th{white-space:nowrap}
-@media(max-width:600px){.dr th,.dr td{padding:7px 8px}}
-.mine{border-top:1px solid var(--line);padding-top:10px;font-size:14px}
-.mine h3{font:600 13px Inter,sans-serif;color:var(--mute);margin:0 0 6px}
-.mine ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.mine li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--field) 12%,transparent)}
-.mine .ps{font-style:normal;font-size:13px}.mine .ps b.up{color:#15803d}.mine .ps b.dn{color:#c81e1e}
-.mine em{font-style:normal;color:var(--mute)}.mine span{margin-left:auto;font-size:12px;font-weight:600;color:var(--field)}
-.empty{padding:30px;text-align:center;color:var(--mute)}
+.dr em{font-style:normal;color:var(--mute);font-size:12.5px}
+@media(max-width:600px){.dr th,.dr td{padding:9px 10px}}
+.ot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.ot h3{font-size:18px;margin:0 4px 2px}.ot .note{margin:0 4px 10px}
+
+/* start / sit */
+.clr{display:flex;justify-content:flex-start;margin-bottom:10px}
+.clr button{font:700 13.5px var(--disp);min-height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer}
+.cmp .pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.cmp label{display:grid;gap:6px;font-size:11.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.cmp input{font:16px Inter,sans-serif;min-height:48px;padding:0 14px;border:1px solid var(--line2);border-radius:14px;background:rgba(255,255,255,.04);color:var(--ink);text-transform:none;letter-spacing:0}
+.cmp input:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(63,207,116,.25)}
+.vd{background:var(--grad);color:#fff;border-radius:18px;padding:14px 18px;margin:0 0 12px;font-size:16.5px;font-weight:500;box-shadow:0 16px 36px -18px rgba(63,207,116,.55)}
+.cps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cp{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.cp h3{font-size:20px;margin:0}.cp .big{margin:12px 0}.cp .big b{font:800 42px/1 var(--disp)}.cp .big span{color:var(--mute);margin-left:6px;font-size:13px}
+.cp dl{margin:0;display:grid;gap:7px;font-size:13.5px}.cp dl div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px}.cp dt{color:var(--mute)}.cp dd{margin:0}
+.ss .wf,.cmp .wf{color:#ffab73}
+.inj-t{color:var(--red)}
+@media(max-width:600px){.cmp .pk,.cps{grid-template-columns:minmax(0,1fr)}}
+#list,#ss-box,#rk-box,#ol-box,#off-box{scroll-margin-top:76px}
+
+footer{color:var(--faint);font-size:12.5px;padding:34px 16px calc(130px + env(safe-area-inset-bottom))}
+footer p{margin:0;padding:16px 18px;border-radius:var(--r);background:rgba(255,255,255,.025);border:1px solid var(--line)}
+footer a{color:inherit}
+
+/* bottom tab bar */
+nav.tabs{top:auto;margin:0;position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),460px);display:grid;grid-template-columns:1fr 1fr 72px 1fr 1fr;align-items:center;padding:8px 6px;border-radius:26px;background:rgba(17,25,20,.86);-webkit-backdrop-filter:saturate(160%) blur(20px);backdrop-filter:saturate(160%) blur(20px);border:1px solid var(--line2);box-shadow:0 18px 40px -12px rgba(0,0,0,.7)}
+.tabs button{display:grid;justify-items:center;gap:6px;background:none;border:0;padding:6px 0 4px;color:var(--mute);font:700 12.5px var(--disp);cursor:pointer;min-height:44px}
+.tabs button::before{content:"";width:28px;height:5px;border-radius:3px;background:rgba(255,255,255,.1);transition:background .2s,width .2s}
+.tabs button.on{color:var(--g-ink)}.tabs button.on::before{background:var(--g);width:34px}
+.tabs .fab{width:60px;height:60px;justify-self:center;margin-top:-30px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;padding:0;gap:0;box-shadow:0 10px 24px -6px rgba(63,207,116,.7),0 0 0 6px var(--bg)}
+.tabs .fab::before{display:none}
+.tabs .fab svg{width:30px;height:30px}
 
 /* app polish */
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;background:var(--bg)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{overscroll-behavior-x:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 button,a,input,select{touch-action:manipulation}
-button{-webkit-user-select:none;user-select:none;transition:transform .12s ease,background-color .18s ease,color .18s ease,box-shadow .18s ease}
-button:active{transform:scale(.96)}
+button{-webkit-user-select:none;user-select:none;transition:transform .12s ease,background-color .18s ease,color .18s ease,box-shadow .18s ease,border-color .18s ease}
+button:active{transform:scale(.96)}.tabs .fab:active{transform:scale(.92)}
 .weeks{-webkit-overflow-scrolling:touch;scrollbar-width:none}.weeks::-webkit-scrollbar{display:none}
-.g{transition:transform .18s ease,box-shadow .18s ease}
-@media (hover:hover){.g:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.18)}}
+.g{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+@media (hover:hover){.g:hover{transform:translateY(-2px);border-color:var(--line2);box-shadow:0 18px 40px -20px rgba(0,0,0,.8)}}
 #list{animation:fadein .35s ease both}
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-footer{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 @media (display-mode:standalone){
   header{padding-top:env(safe-area-inset-top)}
   nav{top:env(safe-area-inset-top)}
-  body::before{content:"";position:fixed;z-index:20;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--field)}
+  body::before{content:"";position:fixed;z-index:20;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg)}
   body{-webkit-user-select:none;user-select:none}
   input,.dr,.inj,table{-webkit-user-select:text;user-select:text}
 }
 </style></head><body>
-<header><div class="wrap top"><small id="kick">NFL season weather</small><h1 class="tick" id="h1" aria-live="off"><span class="sr" id="h1t">Game-day weather for every NFL game</span><span class="lab" aria-hidden="true"><span class="dot"></span>WEATHER<span class="pill" id="tkpill">LIVE</span></span><span class="vp" aria-hidden="true"><span class="tk" id="tk"></span></span></h1><p class="sub" id="sub"></p>
-<div class="stats" id="stats"></div></div></header>
-<nav><div class="wrap weeks" id="weeks" aria-label="Choose week"></div></nav>
+<header class="wrap top">
+<div class="brand"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><b>Game Weather</b><small id="season">NFL season</small></div><span class="wkpill" id="wkpill"></span></div>
+<h1 class="tick" id="h1" aria-live="off"><span class="sr" id="h1t">Game-day weather for every NFL game</span><span class="lab" aria-hidden="true"><span class="dot"></span>WEATHER<span class="pill" id="tkpill">LIVE</span></span><span class="vp" aria-hidden="true"><span class="tk" id="tk"></span></span></h1>
+<div class="dash">
+<section class="hero" aria-label="This week at a glance"><p class="hk" id="kick"></p><div class="hn" id="hn"></div><p class="hl" id="hl"></p><div class="hs" id="stats"></div><p class="sub" id="sub"></p></section>
+<div class="tiles"><button type="button" class="tile" id="go-ss"><i><svg viewBox="0 0 24 24" fill="none" stroke="#062a14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></i><span><b>Start / sit</b><small>Compare any two</small></span></button><button type="button" class="tile" id="go-rk"><i class="alt"><svg viewBox="0 0 24 24" fill="none" stroke="#eef4ef" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></i><span><b>Rankings</b><small>DEF · O-line · Offense</small></span></button></div>
+<section class="card glance" id="glance" aria-label="Conditions this week"></section>
+</div>
+</header>
+<nav aria-label="Choose week"><div class="wrap weeks" id="weeks"></div></nav>
 <main class="wrap">
-<div class="bar"><div class="seg" id="filt"><button data-f="all" aria-pressed="true">All games</button><button data-f="out" aria-pressed="false">Outdoors</button><button data-f="alert" aria-pressed="false">Weather alerts</button></div>
+<div class="bar"><div class="seg" id="filt"><button data-f="all" aria-pressed="true">All games</button><button data-f="out" aria-pressed="false">Outdoors</button><button data-f="alert" aria-pressed="false">Alerts</button></div>
 <p class="note" id="upd"></p></div>
-<div class="jump"><button type="button" id="go-ss">Start / sit</button><button type="button" id="go-rk">Rankings</button></div><div id="list"></div>
+<div id="list"></div>
 </main>
-<footer class="wrap">Schedule and scores: ESPN. Weather: Open-Meteo (forecast models for upcoming games, ERA5 reanalysis for past games), taken at each stadium for the hour of kickoff through the end of the game. Forecasts reach about 15 days out. Alerts flag wind 15+ mph, gusts 25+ mph, rain or snow, freezing (0°C or below) or 32°C+ temperatures at outdoor stadiums. Fantasy defense ranks use ESPN standard D/ST scoring (sack 1, interception 2, fumble recovery 2, defensive or return TD 6, safety 2, plus 5 to -5 for points allowed), ranked by points per game from earlier weeks; green is top 8, red bottom 8. Offensive line ranks (OL #) combine two season-to-date stats from earlier weeks, each ranked 1 to 32: sacks allowed per dropback (lower is better) and rushing yards per carry; tap or hover a badge for the numbers. Offense rankings average each team's total, rushing and net passing yards per game from ESPN box scores of every finished game (passing yards stand in for air yards, which ESPN doesn't publish). % started for your players is ESPN's league-wide figure; the +/- compares with the last update of the previous week. Injury reports for offensive players (QB, RB, WR, TE and offensive line) come from ESPN for games in the next two weeks. Times are in your time zone.</footer>
+<nav class="tabs" id="tabs" aria-label="Sections"><button type="button" data-t="list" class="on">Games</button><button type="button" data-t="ss-box">Start/sit</button><button type="button" class="fab" id="fab" aria-label="Back to this week"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-35 16 16)"><ellipse cx="16" cy="16" rx="12.5" ry="7.5"/><path d="M10 16h12M13 14v4M16 14v4M19 14v4"/></g></svg></button><button type="button" data-t="rk-box">Ranks</button><button type="button" data-t="off-box">Offense</button></nav>
+<footer class="wrap"><p>Schedule and scores: ESPN. Weather: Open-Meteo (forecast models for upcoming games, ERA5 reanalysis for past games), taken at each stadium for the hour of kickoff through the end of the game. Forecasts reach about 15 days out. Alerts flag wind 15+ mph, gusts 25+ mph, rain or snow, freezing (0°C or below) or 32°C+ temperatures at outdoor stadiums. Fantasy defense ranks use ESPN standard D/ST scoring (sack 1, interception 2, fumble recovery 2, defensive or return TD 6, safety 2, plus 5 to -5 for points allowed), ranked by points per game from earlier weeks; green is top 8, red bottom 8. Offensive line ranks (OL #) combine two season-to-date stats from earlier weeks, each ranked 1 to 32: sacks allowed per dropback (lower is better) and rushing yards per carry; tap or hover a badge for the numbers. Offense rankings average each team's total, rushing and net passing yards per game from ESPN box scores of every finished game (passing yards stand in for air yards, which ESPN doesn't publish). % started for your players is ESPN's league-wide figure; the +/- compares with the last update of the previous week. Injury reports for offensive players (QB, RB, WR, TE and offensive line) come from ESPN for games in the next two weeks. Times are in your time zone.</p></footer>
 <script>
 {
 const D=/*DATA*/null;
@@ -227,10 +292,10 @@ function defBlock(g){if(!g.home||!g.away||g.home.abbr==='TBD')return'';
 function offTables(){const O=D.offense||[];if(!O.length)return'';
  const t=(k,title,note)=>{const rows=O.slice().sort((a,b)=>b[k]-a[k]);let prev=null,r=0;
   return`<div><h3>${title}</h3><p class="note">${note}</p><div class="scroll"><table><thead><tr><th>Rank</th><th>Team</th><th>Yds/game</th></tr></thead><tbody>${rows.map((x,i)=>{if(x[k]!==prev){r=i+1;prev=x[k]}return`<tr><td><span class="rk ${rkc(r)}">#${r}</span></td><td><b>${esc(x.name)}</b> <em>${x.g} gp</em></td><td class="n">${x[k].toFixed(1)}</td></tr>`}).join('')}</tbody></table></div></div>`};
- return`<section class="dr off"><h2>Offense rankings <small>Current season, every finished game through ${esc(new Date(D.updated).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</small></h2><div class="ot">${t('tot','Total offense','Total yards per game')}${t('rush','Rushing','Rushing yards per game')}${t('pass','Passing (air)','Net passing yards per game')}</div></section>`}
+ return`<section class="dr off" id="off-box"><h2>Offense rankings <small>Current season, every finished game through ${esc(new Date(D.updated).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</small></h2><div class="ot">${t('tot','Total offense','Total yards per game')}${t('rush','Rushing','Rushing yards per game')}${t('pass','Passing (air)','Net passing yards per game')}</div></section>`}
 function olTable(w,gs){const rows=[];for(const g of gs)for(const t of [g.away,g.home]){const o=t&&(g.olrank||{})[t.abbr];if(o)rows.push({t,o})}
  if(!rows.length)return'';rows.sort((a,b)=>a.o.rank-b.o.rank);
- return`<section class="dr"><h2>Offensive line rankings <small>${esc(w.label)}: season to date going into the week</small></h2><div class="scroll"><table><thead><tr><th>Rank</th><th>Line</th><th>Sack rate</th><th>Yds/carry</th></tr></thead><tbody>${rows.map(x=>`<tr><td><span class="rk ${rkc(x.o.rank)}">#${x.o.rank}</span></td><td><b>${esc(x.t.short)}</b></td><td class="n">${x.o.sr.toFixed(1)}% <em>#${x.o.srk}</em></td><td class="n">${x.o.ypc.toFixed(2)} <em>#${x.o.yrk}</em></td></tr>`).join('')}</tbody></table></div></section>`}
+ return`<section class="dr" id="ol-box"><h2>Offensive line rankings <small>${esc(w.label)}: season to date going into the week</small></h2><div class="scroll"><table><thead><tr><th>Rank</th><th>Line</th><th>Sack rate</th><th>Yds/carry</th></tr></thead><tbody>${rows.map(x=>`<tr><td><span class="rk ${rkc(x.o.rank)}">#${x.o.rank}</span></td><td><b>${esc(x.t.short)}</b></td><td class="n">${x.o.sr.toFixed(1)}% <em>#${x.o.srk}</em></td><td class="n">${x.o.ypc.toFixed(2)} <em>#${x.o.yrk}</em></td></tr>`).join('')}</tbody></table></div></section>`}
 let cmpSel=[null,null];try{localStorage.removeItem('nflwx-cmp')}catch(e){}
 const plab=x=>`${x.n} (${x.p}, ${x.t})`;
 function cmpInfo(x){const wg=D.games.filter(g=>g.week===D.ssWeek&&g.home&&g.away),g=wg.find(g=>g.home.abbr===x.t||g.away.abbr===x.t);
@@ -299,14 +364,38 @@ function head(gs,w){const out=gs.filter(g=>V[g.venue]&&V[g.venue].roof==='open')
  const tk=$('#tk');tk.innerHTML=`<span class="tr">${run}<i>|</i></span><span class="tr">${run}<i>|</i></span>`;
  $('#tkpill').textContent=w.label.replace('Week ','WK ').toUpperCase();
  requestAnimationFrame(()=>{const half=tk.scrollWidth/2,its=[...tk.querySelector('.tr').querySelectorAll('.it')].slice(1),avg=its.length?its.reduce((a,e)=>a+e.offsetWidth,0)/its.length+24:300;/* ~2 games per second */tk.style.setProperty('--dur',Math.max(6,half/(2*avg))+'s')});
- $('#kick').textContent=`${D.season} NFL season · game-day weather`;
- const s=new Date(w.start),e=new Date(new Date(w.end).getTime()-864e5);
- $('#sub').textContent=`${gs.length} games, ${s.toLocaleDateString(undefined,{month:'short',day:'numeric'})} to ${e.toLocaleDateString(undefined,{month:'short',day:'numeric'})}. ${past?'Final scores with the weather that was observed at each stadium.':fut&&gs.length?'Forecasts appear about 15 days before kickoff.':'Kickoff forecasts for every outdoor stadium; indoor games are marked.'}`;
- const st=[[out.length,'Outdoor games'],[wx.length?windy.length:'–','Windy (15+ mph)'],[wx.length?wet.length:'–','Rain or snow'],[cold?C(cold.wx.temp)+'°C':'–',cold?`Coldest kickoff: ${cold.home.short}`:'Coldest kickoff']];
- const wl=windy.map(g=>`${g.away.abbr} @ ${g.home.abbr} · ${Math.round(Math.max(g.wx.wind,g.wx.wind>=15?0:g.wx.gust))} mph${g.wx.wind>=15?'':' gusts'}`);
- const il=gs.filter(g=>V[g.venue]&&V[g.venue].roof!=='open').map(g=>`${g.away?g.away.abbr:'TBD'} @ ${g.home?g.home.abbr:'TBD'} · ${V[g.venue].roof==='dome'?'dome':V[g.venue].roof==='canopy'?'covered':'roof'}`);
- const rl=wet.map(g=>{const w=g.wx,sn=flags(g).some(([,t])=>t==='Snow'),k=cond(w.code)[0];return`${g.away.abbr} @ ${g.home.abbr} · ${sn?'snow':k==='storm'?'storms':'rain'}${w.pop!=null?` ${w.pop}%`:w.precip>=0.01?` ${w.precip.toFixed(2)} in`:''}`});
- $('#stats').innerHTML=st.map(([b,t],i)=>`<div><b>${esc(b)}</b><span>${esc(t)}</span>${i===0&&il.length?`<p class="in">${il.length} indoor (dome or roof)</p>`:''}${(i===0?il:i===1?wl:i===2?rl:[]).length?`<ul class="wl">${(i===0?il:i===1?wl:rl).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`).join('')}
+ const s=new Date(w.start),e=new Date(new Date(w.end).getTime()-864e5),md=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ $('#season').textContent=`${D.season} NFL season`;
+ $('#wkpill').textContent=w.label;
+ $('#kick').textContent=`${w.label} · ${md(s)} – ${md(e)}`;
+ const al=wx.filter(g=>flags(g).length);
+ $('#hn').textContent=wx.length?al.length:gs.length;
+ $('#hl').textContent=wx.length?`${al.length===1?'game':'games'} with weather alerts`:`${gs.length===1?'game':'games'} this week`;
+ $('#sub').textContent=`${gs.length} games. ${past?'Final scores with the weather observed at each stadium.':fut&&gs.length?'Forecasts appear about 15 days before kickoff.':'Kickoff forecasts for every outdoor stadium; indoor games are marked.'}`;
+ const st=[[out.length,'Outdoor'],[wx.length?windy.length:'–','Windy'],[wx.length?wet.length:'–','Rain / snow'],[cold?C(cold.wx.temp)+'°C':'–',cold?`Coldest · ${cold.home.abbr}`:'Coldest']];
+ $('#stats').innerHTML=st.map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
+ glance(gs)}
+/* week at a glance: every game in exactly one bucket */
+const GL=[['wet','Rain or snow','#338ced'],['wind','Windy','#e76624'],['temp','Freezing or heat','#9887ef'],['calm','Calm outdoors','#00a888'],['in','Indoors','#56625c']];
+function bucket(g){const v=V[g.venue];if(!v)return null;if(indoor(v)||v.roof==='retractable')return'in';if(!g.wx)return'tbd';
+ const f=flags(g).map(x=>x[1]);if(f.some(t=>/Rain|Snow|Storm/.test(t)))return'wet';if(f.some(t=>/Wind|Gust/.test(t)))return'wind';if(f.some(t=>/Freez|Heat/.test(t)))return'temp';return'calm'}
+function gTag(g){const w=g.wx,v=V[g.venue],m=`${g.away.abbr} @ ${g.home.abbr}`,b=bucket(g);
+ if(b==='in')return`${m} · ${v.roof==='dome'?'dome':v.roof==='canopy'?'covered':'roof'}`;
+ if(b==='wind')return`${m} · ${Math.round(w.wind>=15?w.wind:w.gust)} mph${w.wind>=15?'':' gusts'}`;
+ if(b==='wet'){const sn=flags(g).some(([,t])=>t==='Snow'),k=cond(w.code)[0];return`${m} · ${sn?'snow':k==='storm'?'storms':'rain'}${w.pop!=null?` ${w.pop}%`:w.precip>=0.01?` ${w.precip.toFixed(2)} in`:''}`}
+ if(b==='temp'||b==='calm')return`${m} · ${C(w.temp)}°C`;return m}
+function glance(gs){const el=$('#glance');gs=gs.filter(g=>g.away&&g.home);
+ const by={};for(const g of gs){const b=bucket(g);if(b)(by[b]=by[b]||[]).push(g)}
+ const segs=GL.filter(([k])=>by[k]&&by[k].length),tot=segs.reduce((a,[k])=>a+by[k].length,0),tbd=(by.tbd||[]).length;
+ if(!gs.length){el.innerHTML=`<h2>Conditions this week</h2><p class="none">Matchups aren't set yet.</p>`;return}
+ const R=50,W=16,Cc=2*Math.PI*R,gap=segs.length>1?3:0;let off=0;
+ const arcs=segs.map(([k,,c])=>{const len=by[k].length/tot*Cc,d=Math.max(.01,len-gap);const a=`<circle data-k="${k}" cx="64" cy="64" r="${R}" fill="none" stroke="${c}" stroke-width="${W}" stroke-dasharray="${d} ${Cc-d}" stroke-dashoffset="${-off}"><title>${esc(GL.find(x=>x[0]===k)[1])}: ${by[k].length}</title></circle>`;off+=len;return a}).join('');
+ const ring=tot?arcs:`<circle cx="64" cy="64" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="${W}"/>`;
+ el.innerHTML=`<h2>Conditions this week</h2><div class="gl"><div class="donut"><svg viewBox="0 0 128 128" role="img" aria-label="${esc(segs.map(([k,l])=>`${l} ${by[k].length}`).join(', ')||'No forecasts yet')}">${ring}</svg><div class="ctr"><b>${gs.length}</b><span>games</span></div></div>
+ <ul class="lg">${GL.map(([k,l,c])=>`<li data-k="${k}"><i style="background:${c}"></i><span>${esc(l)}</span><b>${(by[k]||[]).length}</b></li>`).join('')}${tbd?`<li><i style="background:transparent;border:1.5px dashed #56625c"></i><span>No forecast yet</span><b>${tbd}</b></li>`:''}</ul></div>
+ ${segs.filter(([k])=>k!=='calm').length?`<div class="gx">${segs.filter(([k])=>k!=='calm').map(([k,l])=>`<div><p>${esc(l)}</p><div class="chips">${by[k].map(g=>`<span class="chip">${esc(gTag(g))}</span>`).join('')}</div></div>`).join('')}</div>`:''}`}
+$('#glance').addEventListener('pointerover',e=>{const t=e.target.closest('[data-k]'),el=$('#glance');el.classList.toggle('hl-on',!!t);for(const x of el.querySelectorAll('[data-k]'))x.classList.toggle('on',!!t&&x.dataset.k===t.dataset.k)});
+$('#glance').addEventListener('pointerleave',()=>$('#glance').classList.remove('hl-on'));
 function render(){const w=D.weeks.find(x=>x.key===wk)||D.weeks[0];
  let gs=D.games.filter(g=>g.week===w.key).sort((a,b)=>a.date<b.date?-1:1);head(gs,w);
  if(filter==='out')gs=gs.filter(g=>V[g.venue]&&V[g.venue].roof!=='dome'&&V[g.venue].roof!=='canopy');
@@ -330,7 +419,16 @@ const jump=(id,needCur)=>{if(needCur&&!document.getElementById(id)&&D.ssWeek){wk
 $('#go-ss').addEventListener('click',()=>jump('ss-box',true));$('#go-rk').addEventListener('click',()=>jump('rk-box',true));
 $('#list').addEventListener('click',e=>{if(e.target.id!=='cmp-clear')return;cmpSel=[null,null];const y=scrollY;render();scrollTo(0,y);const i=document.querySelector('.cmp input');i&&i.focus({preventScroll:true})});
 addEventListener('pageshow',e=>{cmpSel=[null,null];if(e.persisted)render();for(const i of document.querySelectorAll('.cmp input'))i.value=''});
-addEventListener('hashchange',fromHash);fromHash();
+
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='fab'){if(wk!==nowKey){wk=nowKey;try{history.replaceState(null,'','#'+wk)}catch(x){}render()}scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+ const t=b.dataset.t;if(t==='list'){$('#list').scrollIntoView({behavior:'smooth'});return}jump(t,t!=='off-box')});
+const TAB={'list':'list','ss-box':'ss-box','rk-box':'rk-box','ol-box':'rk-box','off-box':'off-box'};let tq=0;
+function tabSpy(){tq=0;let cur='list';const lim=innerHeight*.45;for(const id of ['ss-box','rk-box','ol-box','off-box']){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<lim)cur=TAB[id]}
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-4&&document.getElementById('off-box'))cur='off-box';
+ for(const b of document.querySelectorAll('#tabs [data-t]'))b.classList.toggle('on',b.dataset.t===cur)}
+addEventListener('scroll',()=>{if(!tq)tq=requestAnimationFrame(tabSpy)},{passive:true});
+addEventListener('hashchange',fromHash);fromHash();tabSpy();
 }
 
 /* installable app: offline shell + fresh data when reopened */
