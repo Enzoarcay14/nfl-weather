@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NFL game weather</title>
+<title>Game Weather, Rankings and More</title>
 <meta name="theme-color" content="#0a110d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Game Weather"><meta name="application-name" content="Game Weather"><meta name="format-detection" content="telephone=no"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1320x2868.png"><link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1206x2622.png"><link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1290x2796.png"><link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1179x2556.png"><link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1284x2778.png"><link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1170x2532.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1125x2436.png"><link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch-1242x2688.png"><link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/launch-828x1792.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/launch-750x1334.png">
 <meta name="claude:search" content="A week-by-week board of every NFL game in the season with the weather at kickoff: temperature, wind, rain or snow chance, and whether the stadium is a dome. Pick a week to see forecasts for upcoming games and observed conditions with final scores for past ones. Works like a game-day weather report or fantasy football weather tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +22,7 @@ h1,h2,h3,.num{font-family:var(--disp);font-weight:800;letter-spacing:-.01em}
 .brand{display:flex;align-items:center;gap:12px}
 .brand img{width:44px;height:44px;border-radius:13px;box-shadow:0 4px 14px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08)}
 .brand div{display:grid;line-height:1.15}
-.brand b{font:800 21px/1.1 var(--disp);letter-spacing:-.01em}
+.brand b{font:800 clamp(17px,4.6vw,22px)/1.15 var(--disp);letter-spacing:-.01em}
 .brand small{color:var(--mute);font-size:12.5px;font-weight:500}
 .wkpill{margin-left:auto;flex:none;font:700 14px var(--disp);padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--ink)}
 
@@ -186,7 +186,7 @@ button:active{transform:scale(.96)}.tabs .fab:active{transform:scale(.92)}
 }
 </style></head><body>
 <header class="wrap top">
-<div class="brand"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><b>Game Weather</b><small id="season">NFL season</small></div></div>
+<div class="brand"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><b>Game Weather, Rankings and More</b><small id="season">NFL season</small></div></div>
 <h1 class="sr" id="h1t">Game-day weather for every NFL game</h1>
 <div class="dash">
 <div class="tiles"><button type="button" class="tile" id="go-ss"><i><svg viewBox="0 0 24 24" fill="none" stroke="#062a14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></i><span><b>Start / sit</b><small>Compare any two</small></span></button><button type="button" class="tile" id="go-rk"><i class="alt"><svg viewBox="0 0 24 24" fill="none" stroke="#eef4ef" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></i><span><b>Rankings</b><small>DEF · O-line · Offense</small></span></button></div>
