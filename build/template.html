@@ -26,36 +26,18 @@ h1,h2,h3,.num{font-family:var(--disp);font-weight:800;letter-spacing:-.01em}
 .brand small{color:var(--mute);font-size:12.5px;font-weight:500}
 .wkpill{margin-left:auto;flex:none;font:700 14px var(--disp);padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--ink)}
 
-/* ticker: black bar, red live dot, WEATHER label, yellow week pill */
-h1.tick{display:flex;align-items:stretch;background:#050505;color:#fff;margin:0;border-radius:16px;white-space:nowrap;overflow:hidden;padding:0 0 0 14px;border:1px solid rgba(255,255,255,.06);font:700 clamp(30px,5vw,50px)/1.05 var(--disp)}
-.lab{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 0;border-right:1px solid #2e2e2e;flex:none;font:800 clamp(13px,1.6vw,18px)/1 Inter,sans-serif;letter-spacing:.06em}
-.lab .dot{width:10px;height:10px;border-radius:50%;background:#e5322d;box-shadow:0 0 6px #e5322d;animation:blink 1.6s ease-in-out infinite}
-.lab .pill{background:var(--gold);color:#111;border-radius:8px;padding:5px 8px;font-size:.8em;letter-spacing:.04em}
-@keyframes blink{50%{opacity:.35}}
-.vp{flex:1;overflow:hidden;display:flex;align-items:center;padding:4px 0;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
-.tk{display:inline-flex;animation:tick var(--dur,60s) linear infinite;will-change:transform}
-.tk:hover{animation-play-state:paused}
-.tr{display:inline-flex;align-items:baseline;flex:none}
-.it{padding:0 10px 0 22px;font-weight:500}.it b{font-weight:700;margin-left:.3em}
-.it .up{color:#22c55e}.it .wx-a{color:#ff6a3d}.it .wx-c{color:#7fb2ff}.it .mute{color:#bdbdbd}
-.tr i{font-style:normal;color:#3a3a3a;padding:0 4px}
-@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.tk{animation:none}.tr+.tr{display:none}.lab .dot{animation:none}}
-
-/* hero */
+/* week summary (replaces ticker + hero) */
+.sum{padding:16px 18px}
+.sum h1{font:800 19px/1.3 var(--disp);margin:0}
+.sum .note{margin:4px 0 14px}
+.st5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);padding-top:12px}
+.st5 div{display:grid;gap:2px;padding:0 8px}.st5 div:first-child{padding-left:0}.st5 div+div{border-left:1px solid var(--line)}
+.st5 b{font:800 22px/1.1 var(--disp);font-variant-numeric:tabular-nums}.st5 b.al{color:#ffab73}.st5 b.ok{color:var(--g-ink)}
+.st5 span{font-size:11.5px;font-weight:600;color:var(--mute);line-height:1.25}
+@media(max-width:400px){.st5 b{font-size:19px}.st5 div{padding:0 5px}}
+/* top row: tiles + conditions */
 .dash{display:grid;gap:12px}
-@media(min-width:900px){.dash{grid-template-columns:1.15fr 1fr;align-items:stretch}.dash .tiles{grid-column:1}.dash .glance{grid-column:2;grid-row:1/span 2}}
-.hero{position:relative;overflow:hidden;border-radius:28px;background:var(--grad);color:#fff;padding:24px 18px 18px;text-align:center;box-shadow:0 20px 50px -20px rgba(63,207,116,.45),inset 0 1px 0 rgba(255,255,255,.25)}
-.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1.5px),#fff calc(10% - 1.5px) 10%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
-.hero>*{position:relative}
-.hk{margin:0;font:700 15px var(--disp);opacity:.95}
-.hn{font:800 clamp(64px,18vw,96px)/1 var(--disp);letter-spacing:-.03em;margin:6px 0 0;text-shadow:0 4px 18px rgba(0,0,0,.12)}
-.hl{margin:2px 0 14px;font-weight:600;opacity:.95}
-.hs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:rgba(8,40,28,.22);border-radius:18px;padding:12px 4px}
-.hs div{display:grid;gap:2px;padding:0 4px}.hs div+div{border-left:1px solid rgba(255,255,255,.16)}
-.hs span{font-size:12px;font-weight:600;opacity:.9;line-height:1.25}
-.hs b{font:800 clamp(20px,5.5vw,26px)/1.1 var(--disp)}
-.sub{margin:14px auto 0;font-size:13.5px;font-weight:600;opacity:.95;max-width:46ch}
+@media(min-width:900px){.dash{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:start}.dash .tiles{grid-template-columns:minmax(0,1fr)}}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tile{display:flex;align-items:center;gap:12px;text-align:start;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.035);border:1px solid var(--line2);color:var(--ink);cursor:pointer;font:inherit}
 .tile i{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--g)}
@@ -67,7 +49,7 @@ h1.tick{display:flex;align-items:stretch;background:#050505;color:#fff;margin:0;
 /* week at a glance (donut) */
 .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r)}
 .glance{padding:18px}
-.glance h2{margin:0 0 12px;font-size:18px}
+.glance h2{margin:0 0 12px;font-size:18px}.glance h2 small{font:500 13px Inter,sans-serif;color:var(--mute);margin-left:6px}
 .gl{display:grid;grid-template-columns:128px minmax(0,1fr);gap:18px;align-items:center}
 .donut{position:relative;width:128px;height:128px}
 .donut svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -214,9 +196,8 @@ button:active{transform:scale(.96)}.tabs .fab:active{transform:scale(.92)}
 </style></head><body>
 <header class="wrap top">
 <div class="brand"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><b>Game Weather</b><small id="season">NFL season</small></div><span class="wkpill" id="wkpill"></span></div>
-<h1 class="tick" id="h1" aria-live="off"><span class="sr" id="h1t">Game-day weather for every NFL game</span><span class="lab" aria-hidden="true"><span class="dot"></span>WEATHER<span class="pill" id="tkpill">LIVE</span></span><span class="vp" aria-hidden="true"><span class="tk" id="tk"></span></span></h1>
+<section class="card sum" aria-label="This week at a glance"><h1 id="h1t">Game-day weather for every NFL game</h1><p class="note" id="sub"></p><div class="st5" id="stats"></div></section>
 <div class="dash">
-<section class="hero" aria-label="This week at a glance"><p class="hk" id="kick"></p><div class="hn" id="hn"></div><p class="hl" id="hl"></p><div class="hs" id="stats"></div><p class="sub" id="sub"></p></section>
 <div class="tiles"><button type="button" class="tile" id="go-ss"><i><svg viewBox="0 0 24 24" fill="none" stroke="#062a14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></i><span><b>Start / sit</b><small>Compare any two</small></span></button><button type="button" class="tile" id="go-rk"><i class="alt"><svg viewBox="0 0 24 24" fill="none" stroke="#eef4ef" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></i><span><b>Rankings</b><small>DEF · O-line · Offense</small></span></button></div>
 <section class="card glance" id="glance" aria-label="Conditions this week"></section>
 </div>
@@ -355,26 +336,14 @@ function head(gs,w){const out=gs.filter(g=>V[g.venue]&&V[g.venue].roof==='open')
   if(cold&&cold.wx.temp<=32)bits.push(`${C(cold.wx.temp)}°C in ${V[cold.venue].city.split(',')[0]}`);
   h=bits.length?`${name}${past?' was':''}: ${bits.join(', ')}`:`${name}: ${past?'calm weather everywhere':'calm weather on tap'}`}
  $('#h1t').textContent=h;
- const items=[`<span class="it">${esc(h)}</span>`,...gs.filter(g=>g.away&&g.home).map(g=>{const v=V[g.venue],w=g.wx,f=flags(g);let t=`<span class="it">${esc(g.away.abbr)} @ ${esc(g.home.abbr)}`;
-  if(g.state==='post')t+=`<b>${esc(g.away.score)}-${esc(g.home.score)}</b> <span class="mute">final</span>`;
-  else if(v&&v.roof!=='open')t+=` <span class="mute">indoors</span>`;
-  if(w&&v&&v.roof==='open'){t+=`<b>${C(w.temp)}°C</b> <span class="${f.length?(w.temp<=32||f.some(x=>x[1]==='Snow')?'wx-c':'wx-a'):'up'}">${f.length?'▲ '+esc(f.map(x=>x[1]).join(', ')):'● '+esc(cond(w.code)[1].toLowerCase())}</span>`}
-  return t+'</span>'})];
- const run=items.join('<i>|</i>');
- const tk=$('#tk');tk.innerHTML=`<span class="tr">${run}<i>|</i></span><span class="tr">${run}<i>|</i></span>`;
- $('#tkpill').textContent=w.label.replace('Week ','WK ').toUpperCase();
- requestAnimationFrame(()=>{const half=tk.scrollWidth/2,its=[...tk.querySelector('.tr').querySelectorAll('.it')].slice(1),avg=its.length?its.reduce((a,e)=>a+e.offsetWidth,0)/its.length+24:300;/* ~2 games per second */tk.style.setProperty('--dur',Math.max(6,half/(2*avg))+'s')});
  const s=new Date(w.start),e=new Date(new Date(w.end).getTime()-864e5),md=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
  $('#season').textContent=`${D.season} NFL season`;
  $('#wkpill').textContent=w.label;
- $('#kick').textContent=`${w.label} · ${md(s)} – ${md(e)}`;
  const al=wx.filter(g=>flags(g).length);
- $('#hn').textContent=wx.length?al.length:gs.length;
- $('#hl').textContent=wx.length?`${al.length===1?'game':'games'} with weather alerts`:`${gs.length===1?'game':'games'} this week`;
- $('#sub').textContent=`${gs.length} games. ${past?'Final scores with the weather observed at each stadium.':fut&&gs.length?'Forecasts appear about 15 days before kickoff.':'Kickoff forecasts for every outdoor stadium; indoor games are marked.'}`;
- const st=[[out.length,'Outdoor'],[wx.length?windy.length:'–','Windy'],[wx.length?wet.length:'–','Rain / snow'],[cold?C(cold.wx.temp)+'°C':'–',cold?`Coldest · ${cold.home.abbr}`:'Coldest']];
- $('#stats').innerHTML=st.map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
- glance(gs)}
+ $('#sub').textContent=`${md(s)} – ${md(e)} · ${gs.length} games. ${past?'Final scores with the weather observed at each stadium.':fut&&gs.length?'Forecasts appear about 15 days before kickoff.':'Kickoff forecasts for every outdoor stadium.'}`;
+ const st=[[wx.length?al.length:'–','Weather alerts',wx.length?(al.length?'al':'ok'):''],[out.length,'Outdoor',''],[wx.length?windy.length:'–','Windy',''],[wx.length?wet.length:'–','Rain / snow',''],[cold?C(cold.wx.temp)+'°C':'–',cold?`Coldest · ${cold.home.abbr}`:'Coldest','']];
+ $('#stats').innerHTML=st.map(([b,t,c])=>`<div><b class="${c}">${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
+ glance(gs,`${md(s)} – ${md(e)}`)}
 /* week at a glance: every game in exactly one bucket */
 const GL=[['wet','Rain or snow','#338ced'],['wind','Windy','#e76624'],['temp','Freezing or heat','#9887ef'],['calm','Calm outdoors','#00a888'],['in','Indoors','#56625c']];
 function bucket(g){const v=V[g.venue];if(!v)return null;if(indoor(v)||v.roof==='retractable')return'in';if(!g.wx)return'tbd';
@@ -384,7 +353,7 @@ function gTag(g){const w=g.wx,v=V[g.venue],m=`${g.away.abbr} @ ${g.home.abbr}`,b
  if(b==='wind')return`${m} · ${Math.round(w.wind>=15?w.wind:w.gust)} mph${w.wind>=15?'':' gusts'}`;
  if(b==='wet'){const sn=flags(g).some(([,t])=>t==='Snow'),k=cond(w.code)[0];return`${m} · ${sn?'snow':k==='storm'?'storms':'rain'}${w.pop!=null?` ${w.pop}%`:w.precip>=0.01?` ${w.precip.toFixed(2)} in`:''}`}
  if(b==='temp'||b==='calm')return`${m} · ${C(w.temp)}°C`;return m}
-function glance(gs){const el=$('#glance');gs=gs.filter(g=>g.away&&g.home);
+function glance(gs,range){const el=$('#glance');gs=gs.filter(g=>g.away&&g.home);
  const by={};for(const g of gs){const b=bucket(g);if(b)(by[b]=by[b]||[]).push(g)}
  const segs=GL.filter(([k])=>by[k]&&by[k].length),tot=segs.reduce((a,[k])=>a+by[k].length,0),tbd=(by.tbd||[]).length;
  if(!gs.length){el.innerHTML=`<h2>Conditions this week</h2><p class="none">Matchups aren't set yet.</p>`;return}
