@@ -1,22 +1,4 @@
 [
- {"team": "Team 1", "players": [
-  {"name": "Jayden Daniels", "team": "WSH", "pos": "QB"},
-  {"name": "Jonathan Taylor", "team": "IND", "pos": "RB"},
-  {"name": "Blake Corum", "team": "LAR", "pos": "RB"},
-  {"name": "Luther Burden III", "team": "CHI", "pos": "WR"},
-  {"name": "Jalen Coker", "team": "CAR", "pos": "WR"},
-  {"name": "Harold Fannin Jr.", "team": "CLE", "pos": "TE"},
-  {"name": "D'Andre Swift", "team": "CHI", "pos": "RB"},
-  {"name": "Cam Little", "team": "JAX", "pos": "K"},
-  {"name": "Jaguars D/ST", "team": "JAX", "pos": "DEF"},
-  {"name": "Bo Nix", "team": "DEN", "pos": "QB", "slot": "Bench"},
-  {"name": "Trey McBride", "team": "ARI", "pos": "TE", "slot": "Bench"},
-  {"name": "Tyler Allgeier", "team": "ARI", "pos": "RB", "slot": "Bench"},
-  {"name": "Denzel Boston", "team": "CLE", "pos": "WR", "slot": "Bench"},
-  {"name": "Deebo Samuel Sr.", "team": "SF", "pos": "WR", "slot": "IR"},
-  {"name": "J. Love", "team": "ARI", "pos": "RB", "slot": "IR"},
-  {"name": "Bills D/ST", "team": "BUF", "pos": "DEF", "slot": "Bench"}
- ]},
  {"team": "Team 2", "players": [
   {"name": "Jared Goff", "team": "DET", "pos": "QB"},
   {"name": "Bucky Irving", "team": "TB", "pos": "RB"},
