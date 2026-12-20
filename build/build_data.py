@@ -470,6 +470,37 @@ if True:
     except Exception as ex:
         print('pct started failed', ex, file=sys.stderr)
 
+# ---- season fantasy points leaders at RB and WR (half-PPR, from ESPN's season stat totals) ----
+leaders = {}
+try:
+    tid = {int(t['team']['id']): t['team']['abbreviation'] for t in get('https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams')['sports'][0]['leagues'][0]['teams']}
+    for pos, slot, pid in (('RB', 2, 2), ('WR', 4, 3)):
+        flt = json.dumps({"players": {"filterSlotIds": {"value": [slot]}, "limit": 150,
+                          "sortAppliedStatTotal": {"sortAsc": False, "sortPriority": 1, "value": f"00{YEAR}"}}})
+        rq = urllib.request.Request(f'https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{YEAR}/segments/0/leaguedefaults/3?view=kona_player_info',
+                                    headers={'x-fantasy-filter': flt, 'User-Agent': 'nfl-weather-page'})
+        with urllib.request.urlopen(rq, timeout=60) as r: fp = json.load(r).get('players', [])
+        rows = []
+        for x in fp:
+            pl = x['player']
+            if pl.get('defaultPositionId') != pid: continue
+            st = next((s for s in pl.get('stats', []) if s.get('statSourceId') == 0 and s.get('statSplitTypeId') == 0
+                       and s.get('seasonId') == YEAR and s.get('scoringPeriodId') == 0), None)
+            if not st: continue
+            v = st.get('stats') or {}
+            # leaguedefaults/3 scores PPR; half-PPR takes back half a point per catch (stat 53)
+            pts = (st.get('appliedTotal') or 0) - 0.5 * (v.get('53') or 0)
+            gp = int(v.get('210') or 0)
+            if gp <= 0: continue
+            rows.append({'n': pl.get('fullName'), 't': tid.get(pl.get('proTeamId'), 'FA'), 'g': gp, 'pts': round(pts, 1),
+                         'ppg': round(pts / gp, 1), 'ry': int(v.get('24') or 0), 'rec': int(v.get('53') or 0),
+                         'recy': int(v.get('42') or 0), 'td': int((v.get('25') or 0) + (v.get('43') or 0))})
+        rows.sort(key=lambda r: -r['pts'])
+        leaders[pos] = rows[:50]
+    print('fantasy leaders', {k: len(v) for k, v in leaders.items()}, file=sys.stderr)
+except Exception as ex:
+    print('fantasy leaders failed', ex, file=sys.stderr)
+
 json.dump({'season': YEAR, 'updated': now.strftime('%Y-%m-%dT%H:%MZ'), 'injThrough': str(today + dt.timedelta(days=14)), 'forecastThrough': str(fc_end),
-           'weeks': weeks, 'venues': venues, 'offense': offense, 'mine': mine, 'compare': compare, 'ssWeek': next((w['key'] for w in weeks if w['current']), None), 'games': games}, open(OUT, 'w'), separators=(',', ':'))
+           'weeks': weeks, 'venues': venues, 'offense': offense, 'mine': mine, 'compare': compare, 'leaders': leaders, 'ssWeek': next((w['key'] for w in weeks if w['current']), None), 'games': games}, open(OUT, 'w'), separators=(',', ':'))
 print(f'{len(games)} games, {len(venues)} venues, {sum(1 for g in games if g["wx"])} with weather -> {OUT}', file=sys.stderr)
