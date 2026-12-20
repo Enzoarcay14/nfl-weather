@@ -494,7 +494,8 @@ try:
             if gp <= 0: continue
             rows.append({'n': pl.get('fullName'), 't': tid.get(pl.get('proTeamId'), 'FA'), 'g': gp, 'pts': round(pts, 1),
                          'ppg': round(pts / gp, 1), 'ry': int(v.get('24') or 0), 'rec': int(v.get('53') or 0),
-                         'recy': int(v.get('42') or 0), 'td': int((v.get('25') or 0) + (v.get('43') or 0))})
+                         'recy': int(v.get('42') or 0), 'rtd': int(v.get('25') or 0), 'ctd': int(v.get('43') or 0),
+                         'td': int((v.get('25') or 0) + (v.get('43') or 0))})
         rows.sort(key=lambda r: -r['pts'])
         leaders[pos] = rows[:50]
     print('fantasy leaders', {k: len(v) for k, v in leaders.items()}, file=sys.stderr)
